@@ -1,6 +1,7 @@
 import React, { useState, useMemo, memo } from 'react';
 import { formatCurrency, formatPercent } from '../engine/taxEngine.js';
 import { TAX_CONFIG_2027 } from '../data/taxConfig2027.js';
+import CurrencyInput from './CurrencyInput.jsx';
 
 function formatBracketRange(min, max) {
   const fmt = (n) =>
@@ -18,12 +19,6 @@ function SankeyView({ profile, updateProfile, taxResult }) {
 
   const hsaMax = taxResult.limits.hsa;
   const k401Max = TAX_CONFIG_2027.limits.k401;
-
-  const handleFieldChange = (field, raw) => {
-    const cleaned = raw.replace(/[^0-9.]/g, '');
-    const parsed = cleaned === '' ? 0 : Math.max(0, Math.round(Number(cleaned) || 0));
-    updateProfile({ [field]: parsed });
-  };
 
   // SVG Sankey layout coordinates
   const svgW = 860;
@@ -134,109 +129,45 @@ function SankeyView({ profile, updateProfile, taxResult }) {
   return (
     <div className="space-y-6">
       {/* Compact 5-Field Inline Input Bar */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div>
-            <label htmlFor="sankey-w2" className="block text-[11px] font-medium text-slate-400 mb-1">
-              W-2 Wages
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
-                $
-              </span>
-              <input
-                id="sankey-w2"
-                type="number"
-                min={0}
-                step={1000}
-                value={profile.w2}
-                onChange={(e) => handleFieldChange('w2', e.target.value)}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="sankey-1099" className="block text-[11px] font-medium text-slate-400 mb-1">
-              1099 / SE Income
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
-                $
-              </span>
-              <input
-                id="sankey-1099"
-                type="number"
-                min={0}
-                step={1000}
-                value={profile.income1099}
-                onChange={(e) => handleFieldChange('income1099', e.target.value)}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="sankey-ltcg" className="block text-[11px] font-medium text-slate-400 mb-1">
-              Long-Term Cap Gains
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
-                $
-              </span>
-              <input
-                id="sankey-ltcg"
-                type="number"
-                min={0}
-                step={1000}
-                value={profile.ltcg}
-                onChange={(e) => handleFieldChange('ltcg', e.target.value)}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="sankey-401k" className="block text-[11px] font-medium text-slate-400 mb-1">
-              401(k) <span className="text-slate-500">(Max $25.5k)</span>
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
-                $
-              </span>
-              <input
-                id="sankey-401k"
-                type="number"
-                min={0}
-                max={k401Max}
-                step={500}
-                value={profile.k401}
-                onChange={(e) => handleFieldChange('k401', e.target.value)}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/20"
-              />
-            </div>
-          </div>
-
-          <div className="col-span-2 sm:col-span-1">
-            <label htmlFor="sankey-hsa" className="block text-[11px] font-medium text-slate-400 mb-1">
-              HSA <span className="text-amber-400/90">(CA Adds Back · Max ${hsaMax / 1000}k)</span>
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
-                $
-              </span>
-              <input
-                id="sankey-hsa"
-                type="number"
-                min={0}
-                max={hsaMax}
-                step={250}
-                value={profile.hsa}
-                onChange={(e) => handleFieldChange('hsa', e.target.value)}
-                className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
-              />
-            </div>
-          </div>
+      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <CurrencyInput
+            id="sankey-w2"
+            label="W-2 Wages"
+            value={profile.w2}
+            onChange={(val) => updateProfile({ w2: val })}
+          />
+          <CurrencyInput
+            id="sankey-1099"
+            label="1099 / SE Income"
+            value={profile.income1099}
+            onChange={(val) => updateProfile({ income1099: val })}
+          />
+          <CurrencyInput
+            id="sankey-ltcg"
+            label="Long-Term Cap Gains"
+            value={profile.ltcg}
+            onChange={(val) => updateProfile({ ltcg: val })}
+            accentClass="focus:border-emerald-400 focus:ring-emerald-500/25"
+          />
+          <CurrencyInput
+            id="sankey-401k"
+            label="401(k) Pre-Tax"
+            value={profile.k401}
+            max={k401Max}
+            maxLabel="Max $25.5k"
+            onChange={(val) => updateProfile({ k401: val })}
+            accentClass="focus:border-violet-400 focus:ring-violet-500/25"
+          />
+          <CurrencyInput
+            id="sankey-hsa"
+            label="HSA (CA Adds Back)"
+            value={profile.hsa}
+            max={hsaMax}
+            maxLabel={`Max $${hsaMax / 1000}k`}
+            onChange={(val) => updateProfile({ hsa: val })}
+            accentClass="focus:border-amber-400 focus:ring-amber-500/25"
+          />
         </div>
       </section>
 

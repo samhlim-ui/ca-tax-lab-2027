@@ -9,9 +9,11 @@ import {
   RotateCcw,
   CheckCircle2,
   AlertCircle,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { DEFAULT_PROFILE, TAX_CONFIG_2027 } from '../data/taxConfig2027.js';
 import { calculateTaxes, formatCurrency, formatPercent } from '../engine/taxEngine.js';
+import CurrencyInput from './CurrencyInput.jsx';
 
 const MOVE_OPTIONS = [
   {
@@ -19,32 +21,39 @@ const MOVE_OPTIONS = [
     label: '+ Cash Bonus',
     shortLabel: 'W-2 Bonus',
     icon: Sparkles,
-    accent: 'sky',
-    description: 'Additional W-2 bonus taxed at ordinary Fed/CA + FICA + 1.4% CA SDI',
   },
   {
     id: 'ltcg',
     label: '+ LTCG Sale',
     shortLabel: 'Long-Term Cap Gain',
     icon: TrendingUp,
-    accent: 'emerald',
-    description: 'Stacked Fed 0/15/20% + 3.8% NIIT, but taxed as ordinary income in CA',
   },
   {
     id: 'side1099',
     label: '+ 1099 Side',
     shortLabel: '1099 / SE Income',
     icon: Briefcase,
-    accent: 'amber',
-    description: 'Includes SE tax (92.35% base), 50% SE deduction, and Fed/CA ordinary rates',
   },
   {
     id: 'k401',
     label: '+ 401(k) Save',
     shortLabel: 'Pre-Tax 401(k)',
     icon: PiggyBank,
-    accent: 'violet',
-    description: 'Reduces Fed & CA taxable income up to the $25,500 2027 cap (no FICA/SDI reduction)',
+  },
+];
+
+const QUICK_PRESETS = [
+  {
+    label: '$120k Single',
+    patch: { filingStatus: 'single', w2: 120000, income1099: 0, ltcg: 0, k401: 12000, hsa: 4500 },
+  },
+  {
+    label: '$185k + LTCG',
+    patch: { filingStatus: 'single', w2: 185000, income1099: 0, ltcg: 25000, k401: 15500, hsa: 4500 },
+  },
+  {
+    label: '$350k MFJ',
+    patch: { filingStatus: 'mfj', w2: 350000, income1099: 0, ltcg: 40000, k401: 25500, hsa: 9000 },
   },
 ];
 
@@ -78,7 +87,10 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
   const [moveAmount, setMoveAmount] = useState(25000);
   const inputRef = useRef(null);
 
-  // Keyboard shortcut "/" focuses the command bar
+  const hsaMax = taxResult.limits.hsa;
+  const k401Max = TAX_CONFIG_2027.limits.k401;
+
+  // Keyboard shortcut "/" focuses the optional command bar
   useEffect(() => {
     const onKeyDown = (e) => {
       if (
@@ -147,10 +159,10 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
         continue;
       }
       if ((tok === '401k' || tok === 'k401') && nextAmt !== null) {
-        const capped = Math.min(nextAmt, TAX_CONFIG_2027.limits.k401);
+        const capped = Math.min(nextAmt, k401Max);
         changes.k401 = capped;
         messages.push(
-          nextAmt > TAX_CONFIG_2027.limits.k401
+          nextAmt > k401Max
             ? `401(k) -> ${formatCurrency(capped)} (2027 cap)`
             : `401(k) -> ${formatCurrency(capped)}`
         );
@@ -202,7 +214,7 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
 
   // Compute What-If Scenario Delta
   const scenario = useMemo(() => {
-    const k401Remaining = Math.max(0, TAX_CONFIG_2027.limits.k401 - taxResult.effectiveK401);
+    const k401Remaining = Math.max(0, k401Max - taxResult.effectiveK401);
     const nextProfile = { ...profile };
     let appliedAmount = moveAmount;
 
@@ -246,14 +258,14 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
       taxSaved,
       trueMarginalRate,
     };
-  }, [profile, taxResult, selectedMove, moveAmount]);
+  }, [profile, taxResult, selectedMove, moveAmount, k401Max]);
 
   const activeMoveMeta = MOVE_OPTIONS.find((m) => m.id === selectedMove) || MOVE_OPTIONS[0];
 
   const moveInsight = useMemo(() => {
     if (scenario.isK401) {
       if (scenario.appliedAmount === 0) {
-        return `You have already maxed out the $25,500 2027 401(k) cap. Try typing "401k 15000" above to model adding headroom.`;
+        return `You have already maxed out the $25,500 2027 401(k) cap. Lower your 401(k) input above to model adding headroom.`;
       }
       return `Contributing ${formatCurrency(scenario.appliedAmount)} more to your 401(k) saves ${formatCurrency(scenario.taxSaved)} in Fed + CA tax—so it only costs ${formatCurrency(Math.abs(scenario.netDelta))} in spendable paycheck cash.`;
     }
@@ -278,105 +290,110 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
 
   return (
     <div className="space-y-6">
-      {/* Keyboard-first Command Bar */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 sm:p-5 shadow-lg shadow-black/20">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30">
-              <Terminal className="h-4 w-4" />
+      {/* Section 1: Clear, Direct 2027 Income & Deductions Inputs */}
+      <section className="rounded-2xl border border-sky-500/25 bg-slate-900 p-5 sm:p-6 shadow-lg shadow-black/20">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30">
+              <SlidersHorizontal className="h-4 w-4" />
             </span>
-            <h2 className="text-sm font-semibold text-slate-100 tracking-wide uppercase">
-              Command Bar
-            </h2>
-            <span className="hidden sm:inline-flex items-center rounded border border-slate-700 bg-slate-800/80 px-1.5 py-0.5 font-mono text-[11px] text-slate-400">
-              Press / to focus
-            </span>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-100">
+                1. Enter Your 2027 Income &amp; Deductions
+              </h2>
+              <p className="text-xs text-slate-400">
+                Click any box to edit — all numbers and tabs update live and auto-save
+              </p>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => executeCommand('reset')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-colors"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Baseline
-          </button>
-        </div>
 
-        <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
-          <div className="relative flex-1">
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sky-400 text-sm">
-              &gt;
-            </span>
-            <input
-              ref={inputRef}
-              type="text"
-              value={commandInput}
-              onChange={(e) => setCommandInput(e.target.value)}
-              placeholder='Type shorthand: "w2 240k", "ltcg 50k", "1099 20k", "401k 25500", "hsa 4500", "mfj", "reset"...'
-              aria-label="Tax command bar"
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-3 pl-8 pr-4 font-mono text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25 transition-all"
-            />
-          </div>
-          <button
-            type="submit"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-sky-400 active:scale-[0.99] transition-all shrink-0"
-          >
-            Run
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </form>
-
-        {/* Inline feedback + clickable shorthand chips */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          {/* Quick Sample Presets + Reset */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-slate-500 mr-1">Try:</span>
-            {QUICK_COMMANDS.map((cmd) => (
+            <span className="text-[11px] font-medium text-slate-500 mr-1">Presets:</span>
+            {QUICK_PRESETS.map((preset) => (
               <button
-                key={cmd}
+                key={preset.label}
                 type="button"
-                onClick={() => executeCommand(cmd)}
-                className="rounded-md border border-slate-800 bg-slate-950/90 px-2 py-0.5 font-mono text-[11px] text-slate-300 hover:border-sky-500/50 hover:text-sky-300 transition-colors"
+                onClick={() => updateProfile(preset.patch)}
+                className="rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-1 text-xs font-medium text-slate-300 hover:border-sky-500/60 hover:text-sky-300 transition-colors"
               >
-                {cmd}
+                {preset.label}
               </button>
             ))}
-          </div>
-
-          {feedback && (
-            <div
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${
-                feedback.ok
-                  ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/25'
-                  : 'bg-rose-500/10 text-rose-300 border border-rose-500/25'
-              }`}
+            <button
+              type="button"
+              onClick={resetProfile}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950/70 px-2.5 py-1 text-xs font-medium text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-colors"
             >
-              {feedback.ok ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-              ) : (
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              )}
-              <span>{feedback.text}</span>
-            </div>
-          )}
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <CurrencyInput
+            id="base-w2"
+            label="W-2 Salary / Wages"
+            hint="Base salary, bonus, RSU wages"
+            value={profile.w2}
+            onChange={(val) => updateProfile({ w2: val })}
+          />
+          <CurrencyInput
+            id="base-1099"
+            label="1099 / Side Income"
+            hint="Net self-employment profit"
+            value={profile.income1099}
+            onChange={(val) => updateProfile({ income1099: val })}
+          />
+          <CurrencyInput
+            id="base-ltcg"
+            label="Long-Term Cap Gains"
+            hint="Held >1 yr (ordinary in CA)"
+            value={profile.ltcg}
+            onChange={(val) => updateProfile({ ltcg: val })}
+            accentClass="focus:border-emerald-400 focus:ring-emerald-500/25"
+          />
+          <CurrencyInput
+            id="base-401k"
+            label="401(k) Pre-Tax"
+            hint="Reduces Fed & CA tax"
+            value={profile.k401}
+            max={k401Max}
+            maxLabel="Max $25.5k"
+            onChange={(val) => updateProfile({ k401: val })}
+            accentClass="focus:border-violet-400 focus:ring-violet-500/25"
+          />
+          <CurrencyInput
+            id="base-hsa"
+            label="HSA Contribution"
+            hint="Fed pre-tax (CA adds back)"
+            value={profile.hsa}
+            max={hsaMax}
+            maxLabel={`Max $${hsaMax / 1000}k`}
+            onChange={(val) => updateProfile({ hsa: val })}
+            accentClass="focus:border-amber-400 focus:ring-amber-500/25"
+          />
         </div>
       </section>
 
-      {/* Split Screen: Locked Baseline vs. Isolated What-If Move */}
+      {/* Section 2: Split Screen — 2027 Tax Breakdown vs. What-If Move */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Left: Locked 2027 Baseline */}
+        {/* Left: Locked 2027 Baseline Summary */}
         <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 mb-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Locked 2027 Baseline
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  2. Your 2027 Tax Summary (Baseline)
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Status:{' '}
+                  Filing{' '}
                   <span className="text-slate-300 font-medium uppercase">
                     {taxResult.filingStatus}
                   </span>{' '}
-                  · Auto-saved locally
+                  · Fed Std Ded {formatCurrency(taxResult.fedStdDeduction)} · CA Std Ded{' '}
+                  {formatCurrency(taxResult.caStdDeduction)}
                 </p>
               </div>
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
@@ -387,7 +404,7 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
             {/* Hero Net Take-Home */}
             <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 mb-5">
               <div className="text-xs uppercase tracking-wider text-slate-400">
-                Annual Net Take-Home
+                Estimated Annual Net Take-Home
               </div>
               <div className="mt-1 flex items-baseline justify-between gap-3">
                 <span className="font-mono text-3xl sm:text-4xl font-bold text-emerald-400 tracking-tight">
@@ -402,7 +419,7 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
             {/* Key Baseline Rows */}
             <div className="space-y-2.5 text-sm">
               <div className="flex items-center justify-between py-1.5 border-b border-slate-800/80">
-                <span className="text-slate-400">Gross Income</span>
+                <span className="text-slate-400">Total Gross Income</span>
                 <span className="font-mono font-semibold text-slate-100">
                   {formatCurrency(taxResult.grossIncome)}
                 </span>
@@ -484,10 +501,11 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
             <div className="flex items-center justify-between gap-2 mb-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                  Isolate a What-If Move
+                  3. Test a What-If Move
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Measure the exact marginal tax delta on top of your locked baseline
+                  See the exact tax impact of an extra bonus, stock sale, side income, or 401(k)
+                  boost
                 </p>
               </div>
             </div>
@@ -518,10 +536,7 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
             {/* $1k - $150k Slider */}
             <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 mb-5">
               <div className="flex items-center justify-between gap-2 mb-2">
-                <label
-                  htmlFor="whatif-slider"
-                  className="text-xs font-medium text-slate-400"
-                >
+                <label htmlFor="whatif-slider" className="text-xs font-medium text-slate-400">
                   Move Amount ({activeMoveMeta.shortLabel})
                 </label>
                 <span className="font-mono text-lg font-bold text-slate-100">
@@ -563,30 +578,26 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
                   : 'border-sky-500/30 bg-sky-500/10'
               }`}
             >
-              <div className="flex items-baseline justify-between gap-3">
-                <div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                    {scenario.isK401
-                      ? 'Tax Saved on This Move'
-                      : 'True Marginal Tax Rate on This Move'}
-                  </div>
-                  <div className="mt-1 flex items-baseline gap-2.5">
-                    <span
-                      className={`font-mono text-3xl sm:text-4xl font-bold ${
-                        scenario.isK401 ? 'text-violet-300' : 'text-sky-300'
-                      }`}
-                    >
-                      {scenario.isK401
-                        ? formatCurrency(scenario.taxSaved)
-                        : formatPercent(scenario.trueMarginalRate)}
-                    </span>
-                    <span className="font-mono text-xs text-slate-300">
-                      {scenario.isK401
-                        ? `(${formatPercent(scenario.trueMarginalRate)} combined rate)`
-                        : `${formatCurrency(scenario.totalTaxDelta)} total tax`}
-                    </span>
-                  </div>
-                </div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                {scenario.isK401
+                  ? 'Tax Saved on This Move'
+                  : 'True Marginal Tax Rate on This Move'}
+              </div>
+              <div className="mt-1 flex items-baseline gap-2.5">
+                <span
+                  className={`font-mono text-3xl sm:text-4xl font-bold ${
+                    scenario.isK401 ? 'text-violet-300' : 'text-sky-300'
+                  }`}
+                >
+                  {scenario.isK401
+                    ? formatCurrency(scenario.taxSaved)
+                    : formatPercent(scenario.trueMarginalRate)}
+                </span>
+                <span className="font-mono text-xs text-slate-300">
+                  {scenario.isK401
+                    ? `(${formatPercent(scenario.trueMarginalRate)} combined rate)`
+                    : `${formatCurrency(scenario.totalTaxDelta)} total tax`}
+                </span>
               </div>
             </div>
 
@@ -624,6 +635,75 @@ function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
           </p>
         </section>
       </div>
+
+      {/* Section 3: Optional Power-User Shorthand Command Bar */}
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div className="flex items-center gap-2">
+            <Terminal className="h-4 w-4 text-slate-400" />
+            <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              Quick Command Bar <span className="font-normal text-slate-500 normal-case">(optional keyboard shorthand)</span>
+            </h3>
+            <span className="hidden sm:inline-flex items-center rounded border border-slate-700 bg-slate-800/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-400">
+              Press /
+            </span>
+          </div>
+          {feedback && (
+            <div
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ${
+                feedback.ok
+                  ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/25'
+                  : 'bg-rose-500/10 text-rose-300 border border-rose-500/25'
+              }`}
+            >
+              {feedback.ok ? (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              ) : (
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              )}
+              <span>{feedback.text}</span>
+            </div>
+          )}
+        </div>
+
+        <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
+          <div className="relative flex-1">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sky-400 text-sm">
+              &gt;
+            </span>
+            <input
+              ref={inputRef}
+              type="text"
+              value={commandInput}
+              onChange={(e) => setCommandInput(e.target.value)}
+              placeholder='Type shorthand: "w2 240k", "ltcg 50k", "1099 20k", "401k 25500", "hsa 4500", "mfj", "reset"...'
+              aria-label="Tax command bar"
+              className="w-full rounded-xl border border-slate-700/80 bg-slate-950 py-2.5 pl-8 pr-4 font-mono text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25 transition-all"
+            />
+          </div>
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 hover:bg-sky-500 hover:text-slate-950 hover:border-sky-500 transition-all shrink-0"
+          >
+            Run
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+        </form>
+
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-medium text-slate-500 mr-1">Shortcuts:</span>
+          {QUICK_COMMANDS.map((cmd) => (
+            <button
+              key={cmd}
+              type="button"
+              onClick={() => executeCommand(cmd)}
+              className="rounded-md border border-slate-800 bg-slate-950/90 px-2 py-0.5 font-mono text-[11px] text-slate-400 hover:border-sky-500/50 hover:text-sky-300 transition-colors"
+            >
+              {cmd}
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

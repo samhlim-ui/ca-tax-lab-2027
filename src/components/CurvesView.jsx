@@ -6,6 +6,7 @@ import {
   formatPercent,
 } from '../engine/taxEngine.js';
 import { TAX_CONFIG_2027 } from '../data/taxConfig2027.js';
+import CurrencyInput from './CurrencyInput.jsx';
 
 const MAX_SWEEP = 500000;
 
@@ -147,20 +148,19 @@ function CurvesView({ profile, updateProfile, taxResult }) {
       {/* Interactive $0-$500k W-2 Sweep Slider Bar */}
       <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              W-2 Income Sweep ($0 – $500k)
-            </div>
-            <div className="mt-1 flex items-baseline gap-3">
-              <span className="font-mono text-2xl sm:text-3xl font-bold text-slate-100">
-                {formatCurrency(taxResult.inputs.w2)}
+          <div className="flex flex-wrap items-end gap-3">
+            <CurrencyInput
+              id="curves-w2-input"
+              label="W-2 Salary (Type or Drag Slider)"
+              value={profile.w2}
+              onChange={(val) => updateProfile({ w2: val })}
+              className="w-56"
+            />
+            {taxResult.inputs.w2 > MAX_SWEEP && (
+              <span className="mb-2.5 rounded bg-amber-500/15 border border-amber-500/30 px-2 py-1 text-[11px] font-mono text-amber-300">
+                Above $500k chart ceiling
               </span>
-              {taxResult.inputs.w2 > MAX_SWEEP && (
-                <span className="rounded bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[11px] font-mono text-amber-300">
-                  Above $500k chart ceiling
-                </span>
-              )}
-            </div>
+            )}
           </div>
 
           {/* Live Next-$1k Marginal & Effective Readouts */}

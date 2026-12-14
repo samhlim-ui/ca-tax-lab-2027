@@ -21,10 +21,10 @@ import PaystubView from './components/PaystubView.jsx';
 const STORAGE_KEY = 'ca_tax_lab_2027_profile_v1';
 
 const TABS = [
-  { id: 'command', label: 'Command + Delta', icon: Terminal },
-  { id: 'sankey', label: 'Sankey Flow', icon: GitBranch },
-  { id: 'curves', label: 'Rate Curves', icon: LineChart },
-  { id: 'paystub', label: 'Paystub', icon: Receipt },
+  { id: 'command', label: 'Estimator & What-If', icon: Terminal },
+  { id: 'sankey', label: 'Tax Flow (Sankey)', icon: GitBranch },
+  { id: 'curves', label: 'Rate Curves & Cliffs', icon: LineChart },
+  { id: 'paystub', label: 'Paycheck Stub', icon: Receipt },
 ];
 
 function loadSavedProfile() {
