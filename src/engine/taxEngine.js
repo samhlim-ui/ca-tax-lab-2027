@@ -5,6 +5,22 @@ import { TAX_CONFIG_2027, PAY_FREQUENCIES } from '../data/taxConfig2027.js';
  * Zero React dependencies.
  */
 
+const CURRENCY_FORMATTERS = new Map();
+
+function getCurrencyFormatter(decimals) {
+  let fmt = CURRENCY_FORMATTERS.get(decimals);
+  if (!fmt) {
+    fmt = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    CURRENCY_FORMATTERS.set(decimals, fmt);
+  }
+  return fmt;
+}
+
 function clampPositive(val) {
   const n = Number(val);
   return Number.isFinite(n) && n > 0 ? n : 0;
@@ -12,18 +28,31 @@ function clampPositive(val) {
 
 /**
  * Computes progressive bracket breakdown for a given taxable income.
+ * Pass includeSlices=false on hot paths (sweeps / finite differences) to skip object allocations.
  */
-export function computeProgressiveBrackets(taxableIncome, brackets) {
+export function computeProgressiveBrackets(taxableIncome, brackets, includeSlices = true) {
   const income = clampPositive(taxableIncome);
   let totalTax = 0;
   let marginalRate = 0;
 
-  const slices = brackets.map((bracket) => {
+  if (!includeSlices) {
+    for (let i = 0; i < brackets.length; i++) {
+      const b = brackets[i];
+      if (income <= b.min) break;
+      const span = b.max === Infinity ? income - b.min : b.max - b.min;
+      const inBracket = income - b.min < span ? income - b.min : span;
+      totalTax += inBracket * b.rate;
+      marginalRate = b.rate;
+    }
+    return { totalTax, marginalRate, slices: null };
+  }
+
+  const slices = new Array(brackets.length);
+  for (let i = 0; i < brackets.length; i++) {
+    const bracket = brackets[i];
     const span = bracket.max === Infinity ? Infinity : bracket.max - bracket.min;
     const taxableInBracket =
-      income > bracket.min
-        ? Math.min(income - bracket.min, span)
-        : 0;
+      income > bracket.min ? Math.min(income - bracket.min, span) : 0;
     const taxInBracket = taxableInBracket * bracket.rate;
     totalTax += taxInBracket;
 
@@ -38,7 +67,7 @@ export function computeProgressiveBrackets(taxableIncome, brackets) {
           : 0
         : Math.min(100, (taxableInBracket / span) * 100);
 
-    return {
+    slices[i] = {
       rate: bracket.rate,
       min: bracket.min,
       max: bracket.max,
@@ -47,7 +76,7 @@ export function computeProgressiveBrackets(taxableIncome, brackets) {
       fillPct,
       isActive: income > bracket.min && (bracket.max === Infinity || income <= bracket.max),
     };
-  });
+  }
 
   if (income === 0) {
     marginalRate = 0;
@@ -60,27 +89,48 @@ export function computeProgressiveBrackets(taxableIncome, brackets) {
  * Computes stacked Federal Long-Term Capital Gains tax.
  * LTCG sits on top of ordinary taxable income across 0% / 15% / 20% tiers.
  */
-export function computeStackedLtcg(ordinaryTaxable, ltcgTaxable, ltcgBrackets) {
+export function computeStackedLtcg(
+  ordinaryTaxable,
+  ltcgTaxable,
+  ltcgBrackets,
+  includeSlices = true
+) {
   const base = clampPositive(ordinaryTaxable);
   const gains = clampPositive(ltcgTaxable);
   const top = base + gains;
   let totalTax = 0;
 
-  const slices = ltcgBrackets.map((bracket) => {
+  if (!includeSlices) {
+    if (gains > 0) {
+      for (let i = 0; i < ltcgBrackets.length; i++) {
+        const b = ltcgBrackets[i];
+        const start = base > b.min ? base : b.min;
+        const end = top < b.max ? top : b.max;
+        if (end > start) {
+          totalTax += (end - start) * b.rate;
+        }
+      }
+    }
+    return { totalTax, slices: null };
+  }
+
+  const slices = new Array(ltcgBrackets.length);
+  for (let i = 0; i < ltcgBrackets.length; i++) {
+    const bracket = ltcgBrackets[i];
     const overlapStart = Math.max(base, bracket.min);
     const overlapEnd = Math.min(top, bracket.max);
     const taxableInBracket = Math.max(0, overlapEnd - overlapStart);
     const taxInBracket = taxableInBracket * bracket.rate;
     totalTax += taxInBracket;
 
-    return {
+    slices[i] = {
       rate: bracket.rate,
       min: bracket.min,
       max: bracket.max,
       taxableInBracket,
       taxInBracket,
     };
-  });
+  }
 
   return { totalTax, slices };
 }
@@ -89,9 +139,11 @@ export function computeStackedLtcg(ordinaryTaxable, ltcgTaxable, ltcgBrackets) {
  * Main 2027 tax calculation function.
  * @param {object} profile
  * @param {object} [options]
- * @param {boolean} [options.skipFiniteDiff] - Internal flag to avoid recursion.
+ * @param {boolean} [options.skipFiniteDiff=false] - Internal flag to avoid recursion.
+ * @param {boolean} [options.includeSlices=true] - Set false on sweep hot paths to avoid slice allocations.
  */
 export function calculateTaxes(profile, options = {}) {
+  const includeSlices = options.includeSlices !== false;
   const cfg = TAX_CONFIG_2027;
   const status = cfg.federal.standardDeduction[profile?.filingStatus]
     ? profile.filingStatus
@@ -149,12 +201,14 @@ export function calculateTaxes(profile, options = {}) {
 
   const fedOrdinary = computeProgressiveBrackets(
     fedOrdinaryTaxable,
-    cfg.federal.ordinaryBrackets[status]
+    cfg.federal.ordinaryBrackets[status],
+    includeSlices
   );
   const fedLtcg = computeStackedLtcg(
     fedOrdinaryTaxable,
     fedLtcgTaxable,
-    cfg.federal.ltcgBrackets[status]
+    cfg.federal.ltcgBrackets[status],
+    includeSlices
   );
 
   // NIIT: 3.8% on lesser of LTCG or Federal AGI above $200k/$250k
@@ -174,7 +228,8 @@ export function calculateTaxes(profile, options = {}) {
 
   const caProgressive = computeProgressiveBrackets(
     caTaxableIncome,
-    cfg.california.brackets[status]
+    cfg.california.brackets[status],
+    includeSlices
   );
   const bhstThreshold = cfg.california.behavioralHealthSurcharge.threshold;
   const caBhstTax =
@@ -196,12 +251,11 @@ export function calculateTaxes(profile, options = {}) {
   const totalTax = fedTotalIncomeTax + caTotalIncomeTax + totalPayrollTax;
   const netTakeHome = Math.max(0, grossIncome - preTaxTotal - totalTax);
 
-  const safeDiv = (num, den) => (den > 0 ? num / den : 0);
-  const effectiveFedRate = safeDiv(fedTotalIncomeTax, grossIncome);
-  const effectiveCaRate = safeDiv(caTotalIncomeTax, grossIncome);
-  const effectivePayrollRate = safeDiv(totalPayrollTax, grossIncome);
-  const effectiveTotalRate = safeDiv(totalTax, grossIncome);
-  const keepRate = safeDiv(netTakeHome, grossIncome);
+  const effectiveFedRate = grossIncome > 0 ? fedTotalIncomeTax / grossIncome : 0;
+  const effectiveCaRate = grossIncome > 0 ? caTotalIncomeTax / grossIncome : 0;
+  const effectivePayrollRate = grossIncome > 0 ? totalPayrollTax / grossIncome : 0;
+  const effectiveTotalRate = grossIncome > 0 ? totalTax / grossIncome : 0;
+  const keepRate = grossIncome > 0 ? netTakeHome / grossIncome : 0;
 
   // --- 5. Next-$1,000 Combined Marginal Rate (Finite Difference on W-2) ---
   let next1kMarginalRate = 0;
@@ -215,7 +269,7 @@ export function calculateTaxes(profile, options = {}) {
         filingStatus: status,
         w2: w2 + delta,
       },
-      { skipFiniteDiff: true }
+      { skipFiniteDiff: true, includeSlices: false }
     );
     const dFed = bumped.fedTotalIncomeTax - fedTotalIncomeTax;
     const dCa = bumped.caTotalIncomeTax - caTotalIncomeTax;
@@ -306,16 +360,15 @@ export function calculateTaxes(profile, options = {}) {
 
 /**
  * Generates rate-curve sweep data across W-2 incomes from $0 to maxIncome.
+ * Uses zero-slice engine mode for fast curve recomputation.
  * @param {object} profile
  * @param {number} [maxIncome=500000]
  * @param {number} [step=10000]
  */
 export function generateSweepData(profile, maxIncome = 500000, step = 10000) {
-  const points = [];
   const safeStep = Math.max(1000, Number(step) || 10000);
   const safeMax = Math.max(safeStep, Number(maxIncome) || 500000);
 
-  // Build sorted unique income coordinates including key 2027 cliff boundaries
   const cfg = TAX_CONFIG_2027;
   const status = cfg.federal.standardDeduction[profile?.filingStatus]
     ? profile.filingStatus
@@ -330,20 +383,23 @@ export function generateSweepData(profile, maxIncome = 500000, step = 10000) {
   incomeSet.add(safeMax);
 
   // Add cliff-adjacent samples so the -6.2% SS drop & +0.9% Addl Medicare jump render sharply
-  [ssCap - 1000, ssCap, addlMedThreshold - 1000, addlMedThreshold].forEach((m) => {
+  const cliffs = [ssCap - 1000, ssCap, addlMedThreshold - 1000, addlMedThreshold];
+  for (let i = 0; i < cliffs.length; i++) {
+    const m = cliffs[i];
     if (m >= 0 && m <= safeMax) {
       incomeSet.add(m);
     }
-  });
+  }
 
   const sortedIncomes = Array.from(incomeSet).sort((a, b) => a - b);
+  const points = new Array(sortedIncomes.length);
+  const probe = { ...profile, filingStatus: status, w2: 0 };
 
-  for (const w2 of sortedIncomes) {
-    const res = calculateTaxes({
-      ...profile,
-      w2,
-    });
-    points.push({
+  for (let i = 0; i < sortedIncomes.length; i++) {
+    const w2 = sortedIncomes[i];
+    probe.w2 = w2;
+    const res = calculateTaxes(probe, { includeSlices: false });
+    points[i] = {
       income: w2,
       marginalRate: res.next1kMarginalRate,
       effectiveRate: res.effectiveTotalRate,
@@ -351,7 +407,7 @@ export function generateSweepData(profile, maxIncome = 500000, step = 10000) {
       caMarginalRate: res.marginalCaRate,
       totalTax: res.totalTax,
       netTakeHome: res.netTakeHome,
-    });
+    };
   }
 
   return points;
@@ -373,7 +429,7 @@ export function calculatePaystub(profile) {
       income1099: 0,
       ltcg: 0,
     },
-    { skipFiniteDiff: true }
+    { skipFiniteDiff: true, includeSlices: false }
   );
 
   const grossPerCheck = w2Annual.inputs.w2 / periods;
@@ -441,16 +497,11 @@ export function calculatePaystub(profile) {
 }
 
 /**
- * Formatting helpers shared across UI views.
+ * Cached currency and percentage formatting helpers shared across UI views.
  */
 export function formatCurrency(value, { decimals = 0, signed = false } = {}) {
   const n = Number.isFinite(value) ? value : 0;
-  const absFormatted = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(Math.abs(n));
+  const absFormatted = getCurrencyFormatter(decimals).format(Math.abs(n));
 
   if (n < 0) return `-${absFormatted}`;
   if (signed && n > 0) return `+${absFormatted}`;

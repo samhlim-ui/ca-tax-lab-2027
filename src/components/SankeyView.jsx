@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, memo } from 'react';
 import { formatCurrency, formatPercent } from '../engine/taxEngine.js';
 import { TAX_CONFIG_2027 } from '../data/taxConfig2027.js';
 
@@ -13,7 +13,7 @@ function formatBracketRange(min, max) {
   return `${fmt(min)} – ${fmt(max)}`;
 }
 
-export default function SankeyView({ profile, updateProfile, taxResult }) {
+function SankeyView({ profile, updateProfile, taxResult }) {
   const [hoveredId, setHoveredId] = useState(null);
 
   const hsaMax = taxResult.limits.hsa;
@@ -24,54 +24,6 @@ export default function SankeyView({ profile, updateProfile, taxResult }) {
     const parsed = cleaned === '' ? 0 : Math.max(0, Math.round(Number(cleaned) || 0));
     updateProfile({ [field]: parsed });
   };
-
-  const buckets = [
-    {
-      id: 'net',
-      label: 'Net Take-Home',
-      value: taxResult.netTakeHome,
-      color: '#10b981',
-      textClass: 'text-emerald-400',
-      badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-      detail: `${formatCurrency(taxResult.netTakeHome / 12)}/mo spendable cash after all taxes & pre-tax deferrals`,
-    },
-    {
-      id: 'fed',
-      label: 'Federal Income Tax',
-      value: taxResult.fedTotalIncomeTax,
-      color: '#38bdf8',
-      textClass: 'text-sky-400',
-      badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
-      detail: `Ordinary ${formatCurrency(taxResult.fedOrdinaryTax)} · LTCG ${formatCurrency(taxResult.fedLtcgTax)} · NIIT ${formatCurrency(taxResult.niitTax)}`,
-    },
-    {
-      id: 'ca',
-      label: 'California Tax',
-      value: taxResult.caTotalIncomeTax,
-      color: '#f59e0b',
-      textClass: 'text-amber-400',
-      badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-      detail: `Form 540 after ${formatCurrency(taxResult.caExemptionCredit)} credit${taxResult.effectiveHsa > 0 ? ` · +${formatCurrency(taxResult.effectiveHsa)} HSA add-back` : ''}`,
-    },
-    {
-      id: 'payroll',
-      label: 'FICA + CA SDI (1.4%)',
-      value: taxResult.totalPayrollTax,
-      color: '#f43f5e',
-      textClass: 'text-rose-400',
-      badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-      detail: `SS ${formatCurrency(taxResult.ssTaxW2)} · Med ${formatCurrency(taxResult.medicareTaxW2 + taxResult.addlMedicareTax)} · SE ${formatCurrency(taxResult.seTax)} · CA SDI ${formatCurrency(taxResult.caSdiTax)}`,
-    },
-    {
-      id: 'pretax',
-      label: 'Pre-Tax (401k + HSA)',
-      value: taxResult.preTaxTotal,
-      color: '#a78bfa',
-      textClass: 'text-violet-400',
-      badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
-      detail: `401(k) ${formatCurrency(taxResult.effectiveK401)} · HSA ${formatCurrency(taxResult.effectiveHsa)} (Federal pre-tax only)`,
-    },
-  ];
 
   // SVG Sankey layout coordinates
   const svgW = 860;
@@ -84,48 +36,98 @@ export default function SankeyView({ profile, updateProfile, taxResult }) {
   const usableH = svgH - topPad - bottomPad;
   const gross = taxResult.grossIncome;
 
-  // Build proportional left slices and well-spaced right nodes
-  const rightGap = 18;
-  const activeBuckets = buckets;
-  const totalRightGaps = rightGap * (activeBuckets.length - 1);
-  const availRightH = usableH - totalRightGaps;
+  // Memoize bucket definitions and bezier ribbon geometry so hover state never recalculates SVG paths
+  const normalizedFlows = useMemo(() => {
+    const buckets = [
+      {
+        id: 'net',
+        label: 'Net Take-Home',
+        value: taxResult.netTakeHome,
+        color: '#10b981',
+        textClass: 'text-emerald-400',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        detail: `${formatCurrency(taxResult.netTakeHome / 12)}/mo spendable cash after all taxes & pre-tax deferrals`,
+      },
+      {
+        id: 'fed',
+        label: 'Federal Income Tax',
+        value: taxResult.fedTotalIncomeTax,
+        color: '#38bdf8',
+        textClass: 'text-sky-400',
+        badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        detail: `Ordinary ${formatCurrency(taxResult.fedOrdinaryTax)} · LTCG ${formatCurrency(taxResult.fedLtcgTax)} · NIIT ${formatCurrency(taxResult.niitTax)}`,
+      },
+      {
+        id: 'ca',
+        label: 'California Tax',
+        value: taxResult.caTotalIncomeTax,
+        color: '#f59e0b',
+        textClass: 'text-amber-400',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        detail: `Form 540 after ${formatCurrency(taxResult.caExemptionCredit)} credit${taxResult.effectiveHsa > 0 ? ` · +${formatCurrency(taxResult.effectiveHsa)} HSA add-back` : ''}`,
+      },
+      {
+        id: 'payroll',
+        label: 'FICA + CA SDI (1.4%)',
+        value: taxResult.totalPayrollTax,
+        color: '#f43f5e',
+        textClass: 'text-rose-400',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        detail: `SS ${formatCurrency(taxResult.ssTaxW2)} · Med ${formatCurrency(taxResult.medicareTaxW2 + taxResult.addlMedicareTax)} · SE ${formatCurrency(taxResult.seTax)} · CA SDI ${formatCurrency(taxResult.caSdiTax)}`,
+      },
+      {
+        id: 'pretax',
+        label: 'Pre-Tax (401k + HSA)',
+        value: taxResult.preTaxTotal,
+        color: '#a78bfa',
+        textClass: 'text-violet-400',
+        badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+        detail: `401(k) ${formatCurrency(taxResult.effectiveK401)} · HSA ${formatCurrency(taxResult.effectiveHsa)} (Federal pre-tax only)`,
+      },
+    ];
 
-  let leftCursor = topPad;
-  let rightCursor = topPad;
+    const rightGap = 18;
+    const totalRightGaps = rightGap * (buckets.length - 1);
+    const availRightH = usableH - totalRightGaps;
 
-  const flows = activeBuckets.map((b) => {
-    const share = gross > 0 ? b.value / gross : 0;
-    const leftH = share * usableH;
-    const rawRightH = share * availRightH;
-    const rightH = b.value > 0 ? Math.max(30, rawRightH) : 22;
+    let leftCursor = topPad;
+    let rightCursor = topPad;
 
-    const item = {
-      ...b,
-      share,
-      leftY0: leftCursor,
-      leftY1: leftCursor + leftH,
-      rightY0: rightCursor,
-      rightY1: rightCursor + rightH,
-    };
-    leftCursor += leftH;
-    rightCursor += rightH + rightGap;
-    return item;
-  });
+    const flows = buckets.map((b) => {
+      const share = gross > 0 ? b.value / gross : 0;
+      const leftH = share * usableH;
+      const rawRightH = share * availRightH;
+      const rightH = b.value > 0 ? Math.max(30, rawRightH) : 22;
 
-  // Normalize right column vertical span if minimum heights pushed past bottomPad
-  const maxRightY = flows.length > 0 ? flows[flows.length - 1].rightY1 : topPad;
-  const rightScale = maxRightY > svgH - bottomPad ? (svgH - bottomPad - topPad) / (maxRightY - topPad) : 1;
-  const normalizedFlows = flows.map((f) => {
-    const r0 = topPad + (f.rightY0 - topPad) * rightScale;
-    const r1 = topPad + (f.rightY1 - topPad) * rightScale;
-    const x0 = leftX + nodeW;
-    const x1 = rightX;
-    const c1x = x0 + (x1 - x0) * 0.45;
-    const c2x = x0 + (x1 - x0) * 0.55;
+      const item = {
+        ...b,
+        share,
+        leftY0: leftCursor,
+        leftY1: leftCursor + leftH,
+        rightY0: rightCursor,
+        rightY1: rightCursor + rightH,
+      };
+      leftCursor += leftH;
+      rightCursor += rightH + rightGap;
+      return item;
+    });
 
-    const path = `M ${x0} ${f.leftY0} C ${c1x} ${f.leftY0}, ${c2x} ${r0}, ${x1} ${r0} L ${x1} ${r1} C ${c2x} ${r1}, ${c1x} ${f.leftY1}, ${x0} ${f.leftY1} Z`;
-    return { ...f, rightY0: r0, rightY1: r1, path };
-  });
+    const maxRightY = flows.length > 0 ? flows[flows.length - 1].rightY1 : topPad;
+    const rightScale =
+      maxRightY > svgH - bottomPad ? (svgH - bottomPad - topPad) / (maxRightY - topPad) : 1;
+
+    return flows.map((f) => {
+      const r0 = topPad + (f.rightY0 - topPad) * rightScale;
+      const r1 = topPad + (f.rightY1 - topPad) * rightScale;
+      const x0 = leftX + nodeW;
+      const x1 = rightX;
+      const c1x = x0 + (x1 - x0) * 0.45;
+      const c2x = x0 + (x1 - x0) * 0.55;
+
+      const path = `M ${x0} ${f.leftY0} C ${c1x} ${f.leftY0}, ${c2x} ${r0}, ${x1} ${r0} L ${x1} ${r1} C ${c2x} ${r1}, ${c1x} ${f.leftY1}, ${x0} ${f.leftY1} Z`;
+      return { ...f, rightY0: r0, rightY1: r1, path };
+    });
+  }, [taxResult, gross, usableH]);
 
   const activeBucket = normalizedFlows.find((f) => f.id === hoveredId) || null;
 
@@ -621,3 +623,5 @@ export default function SankeyView({ profile, updateProfile, taxResult }) {
     </div>
   );
 }
+
+export default memo(SankeyView);

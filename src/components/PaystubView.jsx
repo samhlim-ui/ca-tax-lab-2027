@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, memo } from 'react';
 import { Receipt, CheckCircle2, Info } from 'lucide-react';
 import { PAY_FREQUENCIES, TAX_CONFIG_2027 } from '../data/taxConfig2027.js';
 import { calculatePaystub, formatCurrency, formatPercent } from '../engine/taxEngine.js';
 
-export default function PaystubView({ profile, updateProfile }) {
+function PaystubView({ profile, updateProfile }) {
   const [k401Mode, setK401Mode] = useState('$'); // '$' or '%'
+  const [grossDraft, setGrossDraft] = useState(null);
+  const [k401PctDraft, setK401PctDraft] = useState(null);
 
   const stub = useMemo(() => calculatePaystub(profile), [profile]);
   const periods = stub.periods;
@@ -16,21 +18,24 @@ export default function PaystubView({ profile, updateProfile }) {
     stub.annualW2 > 0 ? Number(((profile.k401 / stub.annualW2) * 100).toFixed(1)) : 0;
 
   const handleAnnualW2Change = (raw) => {
+    setGrossDraft(null);
     const val = Math.max(0, Math.round(Number(raw) || 0));
     updateProfile({ w2: val });
   };
 
   const handleGrossPerCheckChange = (raw) => {
+    setGrossDraft(raw);
     const perCheck = Math.max(0, Number(raw) || 0);
     updateProfile({ w2: Math.round(perCheck * periods) });
   };
 
   const handleK401Change = (raw) => {
-    const num = Math.max(0, Number(raw) || 0);
     if (k401Mode === '$') {
+      const num = Math.max(0, Number(raw) || 0);
       updateProfile({ k401: Math.min(Math.round(num), k401Limit) });
     } else {
-      const pct = Math.min(100, num);
+      setK401PctDraft(raw);
+      const pct = Math.min(100, Math.max(0, Number(raw) || 0));
       const computed = Math.round((stub.annualW2 * pct) / 100);
       updateProfile({ k401: Math.min(computed, k401Limit) });
     }
@@ -67,7 +72,10 @@ export default function PaystubView({ profile, updateProfile }) {
           <select
             id="pay-frequency"
             value={profile.payFrequency}
-            onChange={(e) => updateProfile({ payFrequency: e.target.value })}
+            onChange={(e) => {
+              setGrossDraft(null);
+              updateProfile({ payFrequency: e.target.value });
+            }}
             className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
           >
             {PAY_FREQUENCIES.map((freq) => (
@@ -119,8 +127,9 @@ export default function PaystubView({ profile, updateProfile }) {
                 type="number"
                 min={0}
                 step={100}
-                value={Number(stub.grossPerCheck.toFixed(2))}
+                value={grossDraft !== null ? grossDraft : Number(stub.grossPerCheck.toFixed(2))}
                 onChange={(e) => handleGrossPerCheckChange(e.target.value)}
+                onBlur={() => setGrossDraft(null)}
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
               />
             </div>
@@ -136,7 +145,10 @@ export default function PaystubView({ profile, updateProfile }) {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => updateProfile({ k401: k401Limit })}
+                onClick={() => {
+                  setK401PctDraft(null);
+                  updateProfile({ k401: k401Limit });
+                }}
                 className="rounded-md border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-300 hover:bg-violet-500/20 transition-colors"
               >
                 Max $25.5k
@@ -144,7 +156,10 @@ export default function PaystubView({ profile, updateProfile }) {
               <div className="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs font-mono">
                 <button
                   type="button"
-                  onClick={() => setK401Mode('$')}
+                  onClick={() => {
+                    setK401PctDraft(null);
+                    setK401Mode('$');
+                  }}
                   className={`rounded-md px-2 py-0.5 transition-colors ${
                     k401Mode === '$'
                       ? 'bg-sky-500 text-slate-950 font-bold'
@@ -155,7 +170,10 @@ export default function PaystubView({ profile, updateProfile }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setK401Mode('%')}
+                  onClick={() => {
+                    setK401PctDraft(null);
+                    setK401Mode('%');
+                  }}
                   className={`rounded-md px-2 py-0.5 transition-colors ${
                     k401Mode === '%'
                       ? 'bg-sky-500 text-slate-950 font-bold'
@@ -178,8 +196,15 @@ export default function PaystubView({ profile, updateProfile }) {
               min={0}
               max={k401Mode === '$' ? k401Limit : 100}
               step={k401Mode === '$' ? 500 : 0.5}
-              value={k401Mode === '$' ? profile.k401 : k401PercentOfW2}
+              value={
+                k401Mode === '$'
+                  ? profile.k401
+                  : k401PctDraft !== null
+                    ? k401PctDraft
+                    : k401PercentOfW2
+              }
               onChange={(e) => handleK401Change(e.target.value)}
+              onBlur={() => setK401PctDraft(null)}
               className="w-full rounded-xl border border-slate-700 bg-slate-900 py-2 pl-7 pr-16 font-mono text-sm text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/25"
             />
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[11px] text-slate-500">
@@ -449,3 +474,5 @@ export default function PaystubView({ profile, updateProfile }) {
     </div>
   );
 }
+
+export default memo(PaystubView);

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Terminal,
   GitBranch,
@@ -58,23 +58,34 @@ function loadSavedProfile() {
 export default function App() {
   const [profile, setProfile] = useState(loadSavedProfile);
   const [activeTab, setActiveTab] = useState('command');
+  const latestProfileRef = useRef(profile);
+  latestProfileRef.current = profile;
 
-  // Auto-save profile to localStorage on every update
+  // Debounced auto-save to localStorage (avoids sync I/O jank during 60fps slider drags)
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-    } catch {
-      // Ignore storage quota or private browsing errors
-    }
+    const persist = () => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(latestProfileRef.current));
+      } catch {
+        // Ignore storage quota or private browsing errors
+      }
+    };
+
+    const timerId = window.setTimeout(persist, 150);
+    window.addEventListener('beforeunload', persist);
+    return () => {
+      window.clearTimeout(timerId);
+      window.removeEventListener('beforeunload', persist);
+    };
   }, [profile]);
 
-  const updateProfile = (patch) => {
+  const updateProfile = useCallback((patch) => {
     setProfile((prev) => ({ ...prev, ...patch }));
-  };
+  }, []);
 
-  const resetProfile = () => {
+  const resetProfile = useCallback(() => {
     setProfile(DEFAULT_PROFILE);
-  };
+  }, []);
 
   const taxResult = useMemo(() => calculateTaxes(profile), [profile]);
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+import React, { useState, useMemo, useRef, useEffect, memo } from 'react';
 import {
   Terminal,
   Sparkles,
@@ -71,7 +71,7 @@ function parseAmountToken(raw) {
   return Math.round(value);
 }
 
-export default function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
+function CommandDeltaView({ profile, updateProfile, resetProfile, taxResult }) {
   const [commandInput, setCommandInput] = useState('');
   const [feedback, setFeedback] = useState(null);
   const [selectedMove, setSelectedMove] = useState('bonus');
@@ -217,7 +217,7 @@ export default function CommandDeltaView({ profile, updateProfile, resetProfile,
       nextProfile.k401 = taxResult.effectiveK401 + appliedAmount;
     }
 
-    const after = calculateTaxes(nextProfile);
+    const after = calculateTaxes(nextProfile, { skipFiniteDiff: true, includeSlices: false });
     const fedDelta = after.fedTotalIncomeTax - taxResult.fedTotalIncomeTax;
     const caDelta = after.caTotalIncomeTax - taxResult.caTotalIncomeTax;
     const payrollDelta = after.totalPayrollTax - taxResult.totalPayrollTax;
@@ -627,3 +627,5 @@ export default function CommandDeltaView({ profile, updateProfile, resetProfile,
     </div>
   );
 }
+
+export default memo(CommandDeltaView);

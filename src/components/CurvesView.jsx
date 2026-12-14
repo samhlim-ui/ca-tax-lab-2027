@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useCallback, memo } from 'react';
 import { Activity, ShieldAlert, Layers } from 'lucide-react';
 import {
   generateSweepData,
@@ -24,7 +24,26 @@ function findNextBracketHeadroom(taxableIncome, brackets) {
   return { nextRate: null, room: Infinity };
 }
 
-export default function CurvesView({ profile, updateProfile, taxResult }) {
+function findNearestSweepPoint(sweepData, targetIncome) {
+  let lo = 0;
+  let hi = sweepData.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (sweepData[mid].income < targetIncome) {
+      lo = mid + 1;
+    } else {
+      hi = mid;
+    }
+  }
+  if (lo > 0) {
+    const prevDiff = Math.abs(sweepData[lo - 1].income - targetIncome);
+    const currDiff = Math.abs(sweepData[lo].income - targetIncome);
+    if (prevDiff <= currDiff) return sweepData[lo - 1];
+  }
+  return sweepData[lo];
+}
+
+function CurvesView({ profile, updateProfile, taxResult }) {
   const [hoverPoint, setHoverPoint] = useState(null);
 
   const sweepData = useMemo(
@@ -84,40 +103,44 @@ export default function CurvesView({ profile, updateProfile, taxResult }) {
   const markerMarginalY = yScale(taxResult.next1kMarginalRate);
   const markerEffectiveY = yScale(taxResult.effectiveTotalRate);
 
-  const fedHeadroom = findNextBracketHeadroom(
-    taxResult.fedOrdinaryTaxable,
-    TAX_CONFIG_2027.federal.ordinaryBrackets[taxResult.filingStatus]
-  );
-  const caHeadroom = findNextBracketHeadroom(
-    taxResult.caTaxableIncome,
-    TAX_CONFIG_2027.california.brackets[taxResult.filingStatus]
+  const fedHeadroom = useMemo(
+    () =>
+      findNextBracketHeadroom(
+        taxResult.fedOrdinaryTaxable,
+        TAX_CONFIG_2027.federal.ordinaryBrackets[taxResult.filingStatus]
+      ),
+    [taxResult.fedOrdinaryTaxable, taxResult.filingStatus]
   );
 
-  const handleSvgMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const relX = ((e.clientX - rect.left) / rect.width) * svgW;
-    if (relX < padL || relX > svgW - padR) {
-      setHoverPoint(null);
-      return;
-    }
-    const targetIncome = ((relX - padL) / plotW) * MAX_SWEEP;
-    let nearest = sweepData[0];
-    let minDiff = Infinity;
-    for (const pt of sweepData) {
-      const diff = Math.abs(pt.income - targetIncome);
-      if (diff < minDiff) {
-        minDiff = diff;
-        nearest = pt;
+  const caHeadroom = useMemo(
+    () =>
+      findNextBracketHeadroom(
+        taxResult.caTaxableIncome,
+        TAX_CONFIG_2027.california.brackets[taxResult.filingStatus]
+      ),
+    [taxResult.caTaxableIncome, taxResult.filingStatus]
+  );
+
+  const handleSvgMouseMove = useCallback(
+    (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * svgW;
+      if (relX < padL || relX > svgW - padR) {
+        setHoverPoint((prev) => (prev === null ? prev : null));
+        return;
       }
-    }
-    setHoverPoint(nearest);
-  };
+      const targetIncome = ((relX - padL) / plotW) * MAX_SWEEP;
+      const nearest = findNearestSweepPoint(sweepData, targetIncome);
+      setHoverPoint((prev) => (prev?.income === nearest.income ? prev : nearest));
+    },
+    [sweepData, plotW]
+  );
 
-  const handleSvgClick = () => {
+  const handleSvgClick = useCallback(() => {
     if (hoverPoint) {
       updateProfile({ w2: Math.round(hoverPoint.income / 1000) * 1000 });
     }
-  };
+  }, [hoverPoint, updateProfile]);
 
   return (
     <div className="space-y-6">
@@ -558,3 +581,5 @@ export default function CurvesView({ profile, updateProfile, taxResult }) {
     </div>
   );
 }
+
+export default memo(CurvesView);
