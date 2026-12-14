@@ -1,8 +1,8 @@
 import React, { useState, memo } from 'react';
 
 /**
- * Clean, immediately intuitive dollar input with comma formatting at rest
- * and lag-free live updates on every keystroke.
+ * Clean light-mode dollar input with comma formatting at rest
+ * and instant updates on every keystroke.
  */
 function CurrencyInput({
   id,
@@ -12,7 +12,6 @@ function CurrencyInput({
   onChange,
   max,
   maxLabel,
-  accentClass = 'focus:border-sky-400 focus:ring-sky-500/25',
   className = '',
 }) {
   const [draft, setDraft] = useState(null);
@@ -23,7 +22,6 @@ function CurrencyInput({
 
   const handleFocus = (e) => {
     setDraft(String(Math.round(Number(value) || 0)));
-    // Select all so user can immediately type a new number without backspacing
     window.requestAnimationFrame(() => e.target.select());
   };
 
@@ -51,7 +49,7 @@ function CurrencyInput({
       {(label || maxLabel) && (
         <div className="flex items-center justify-between gap-1.5 mb-1.5">
           {label && (
-            <label htmlFor={id} className="text-xs font-semibold text-slate-200">
+            <label htmlFor={id} className="text-xs font-medium text-neutral-700">
               {label}
             </label>
           )}
@@ -62,8 +60,8 @@ function CurrencyInput({
                 setDraft(null);
                 onChange(max);
               }}
-              className="rounded-md border border-slate-700 bg-slate-800/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-300 hover:border-sky-500/50 hover:bg-sky-500/15 transition-colors"
-              title={`Set to 2027 max (${max.toLocaleString('en-US')})`}
+              className="text-[11px] font-medium text-blue-700 hover:text-blue-900 hover:underline transition-colors"
+              title={`Set to 2027 max ($${max.toLocaleString('en-US')})`}
             >
               {maxLabel}
             </button>
@@ -72,7 +70,7 @@ function CurrencyInput({
       )}
 
       <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm font-semibold text-slate-400">
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400 select-none">
           $
         </span>
         <input
@@ -83,11 +81,11 @@ function CurrencyInput({
           onFocus={handleFocus}
           onChange={handleChange}
           onBlur={handleBlur}
-          className={`w-full rounded-xl border border-slate-600/90 bg-slate-950 py-2.5 pl-7 pr-3 font-mono text-sm font-semibold text-slate-50 shadow-inner placeholder-slate-500 hover:border-slate-500 focus:outline-none focus:ring-2 transition-all ${accentClass}`}
+          className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-7 pr-3 font-mono text-sm font-medium text-neutral-900 tabular-nums shadow-sm hover:border-neutral-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15 transition-colors"
         />
       </div>
 
-      {hint && <p className="mt-1 text-[11px] text-slate-400 leading-tight">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-neutral-500 leading-snug">{hint}</p>}
     </div>
   );
 }

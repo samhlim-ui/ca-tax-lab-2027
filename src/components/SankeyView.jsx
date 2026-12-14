@@ -24,8 +24,8 @@ function SankeyView({ profile, updateProfile, taxResult }) {
   const svgW = 860;
   const svgH = 380;
   const leftX = 148;
-  const nodeW = 18;
-  const rightX = 580;
+  const nodeW = 16;
+  const rightX = 576;
   const topPad = 24;
   const bottomPad = 24;
   const usableH = svgH - topPad - bottomPad;
@@ -38,45 +38,45 @@ function SankeyView({ profile, updateProfile, taxResult }) {
         id: 'net',
         label: 'Net Take-Home',
         value: taxResult.netTakeHome,
-        color: '#10b981',
-        textClass: 'text-emerald-400',
-        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        detail: `${formatCurrency(taxResult.netTakeHome / 12)}/mo spendable cash after all taxes & pre-tax deferrals`,
+        color: '#047857',
+        textClass: 'text-emerald-800',
+        badgeClass: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+        detail: `${formatCurrency(taxResult.netTakeHome / 12)}/mo spendable cash after taxes & pre-tax deferrals`,
       },
       {
         id: 'fed',
         label: 'Federal Income Tax',
         value: taxResult.fedTotalIncomeTax,
-        color: '#38bdf8',
-        textClass: 'text-sky-400',
-        badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        color: '#1d4ed8',
+        textClass: 'text-blue-800',
+        badgeClass: 'bg-blue-50 text-blue-900 border-blue-200',
         detail: `Ordinary ${formatCurrency(taxResult.fedOrdinaryTax)} · LTCG ${formatCurrency(taxResult.fedLtcgTax)} · NIIT ${formatCurrency(taxResult.niitTax)}`,
       },
       {
         id: 'ca',
         label: 'California Tax',
         value: taxResult.caTotalIncomeTax,
-        color: '#f59e0b',
-        textClass: 'text-amber-400',
-        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        color: '#b45309',
+        textClass: 'text-amber-800',
+        badgeClass: 'bg-amber-50 text-amber-900 border-amber-200',
         detail: `Form 540 after ${formatCurrency(taxResult.caExemptionCredit)} credit${taxResult.effectiveHsa > 0 ? ` · +${formatCurrency(taxResult.effectiveHsa)} HSA add-back` : ''}`,
       },
       {
         id: 'payroll',
         label: 'FICA + CA SDI (1.4%)',
         value: taxResult.totalPayrollTax,
-        color: '#f43f5e',
-        textClass: 'text-rose-400',
-        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        color: '#be123c',
+        textClass: 'text-rose-800',
+        badgeClass: 'bg-rose-50 text-rose-900 border-rose-200',
         detail: `SS ${formatCurrency(taxResult.ssTaxW2)} · Med ${formatCurrency(taxResult.medicareTaxW2 + taxResult.addlMedicareTax)} · SE ${formatCurrency(taxResult.seTax)} · CA SDI ${formatCurrency(taxResult.caSdiTax)}`,
       },
       {
         id: 'pretax',
         label: 'Pre-Tax (401k + HSA)',
         value: taxResult.preTaxTotal,
-        color: '#a78bfa',
-        textClass: 'text-violet-400',
-        badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+        color: '#4f46e5',
+        textClass: 'text-indigo-800',
+        badgeClass: 'bg-indigo-50 text-indigo-900 border-indigo-200',
         detail: `401(k) ${formatCurrency(taxResult.effectiveK401)} · HSA ${formatCurrency(taxResult.effectiveHsa)} (Federal pre-tax only)`,
       },
     ];
@@ -129,8 +129,8 @@ function SankeyView({ profile, updateProfile, taxResult }) {
   return (
     <div className="space-y-6">
       {/* Compact 5-Field Inline Input Bar */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <CurrencyInput
             id="sankey-w2"
             label="W-2 Wages"
@@ -148,7 +148,6 @@ function SankeyView({ profile, updateProfile, taxResult }) {
             label="Long-Term Cap Gains"
             value={profile.ltcg}
             onChange={(val) => updateProfile({ ltcg: val })}
-            accentClass="focus:border-emerald-400 focus:ring-emerald-500/25"
           />
           <CurrencyInput
             id="sankey-401k"
@@ -157,7 +156,6 @@ function SankeyView({ profile, updateProfile, taxResult }) {
             max={k401Max}
             maxLabel="Max $25.5k"
             onChange={(val) => updateProfile({ k401: val })}
-            accentClass="focus:border-violet-400 focus:ring-violet-500/25"
           />
           <CurrencyInput
             id="sankey-hsa"
@@ -166,38 +164,35 @@ function SankeyView({ profile, updateProfile, taxResult }) {
             max={hsaMax}
             maxLabel={`Max $${hsaMax / 1000}k`}
             onChange={(val) => updateProfile({ hsa: val })}
-            accentClass="focus:border-amber-400 focus:ring-amber-500/25"
           />
         </div>
       </section>
 
       {/* Interactive Custom SVG Sankey Diagram */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-100">
-              2027 Gross Income Tax Flow
-            </h2>
-            <p className="text-xs text-slate-400">
-              Hover any ribbon or bucket to isolate exact dollar flows and percentages
+            <h2 className="text-sm font-semibold text-neutral-900">2027 Gross Income Flow</h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Hover any ribbon or category below to inspect exact amounts and percentages
             </p>
           </div>
           {activeBucket ? (
             <div
-              className={`inline-flex flex-wrap items-center gap-2 rounded-xl border px-3 py-1.5 text-xs ${activeBucket.badgeClass}`}
+              className={`inline-flex flex-wrap items-center gap-2 rounded-lg border px-3 py-1.5 text-xs ${activeBucket.badgeClass}`}
             >
               <span className="font-semibold">{activeBucket.label}:</span>
-              <span className="font-mono font-bold">
+              <span className="font-mono font-bold tabular-nums">
                 {formatCurrency(activeBucket.value)} ({formatPercent(activeBucket.share)})
               </span>
-              <span className="hidden md:inline text-slate-300/80">· {activeBucket.detail}</span>
+              <span className="hidden md:inline opacity-80">· {activeBucket.detail}</span>
             </div>
           ) : (
-            <div className="text-xs font-mono text-slate-400">
-              Total Gross:{' '}
-              <span className="text-slate-100 font-semibold">{formatCurrency(gross)}</span> ·
+            <div className="text-xs font-mono text-neutral-600 tabular-nums">
+              Gross:{' '}
+              <span className="text-neutral-900 font-semibold">{formatCurrency(gross)}</span> ·
               Effective Tax:{' '}
-              <span className="text-sky-300 font-semibold">
+              <span className="text-neutral-900 font-semibold">
                 {formatPercent(taxResult.effectiveTotalRate)}
               </span>
             </div>
@@ -205,8 +200,8 @@ function SankeyView({ profile, updateProfile, taxResult }) {
         </div>
 
         {gross <= 0 ? (
-          <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-950/60 text-sm text-slate-500">
-            Enter W-2, 1099, or LTCG income above to visualize your 2027 tax flow.
+          <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-neutral-300 bg-neutral-50 text-sm text-neutral-500">
+            Enter W-2, 1099, or LTCG income above to view your 2027 tax flow.
           </div>
         ) : (
           <div className="w-full overflow-x-auto">
@@ -227,27 +222,27 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                     x2="100%"
                     y2="0%"
                   >
-                    <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.45" />
-                    <stop offset="35%" stopColor={f.color} stopOpacity="0.55" />
-                    <stop offset="100%" stopColor={f.color} stopOpacity="0.82" />
+                    <stop offset="0%" stopColor="#64748b" stopOpacity="0.24" />
+                    <stop offset="35%" stopColor={f.color} stopOpacity="0.34" />
+                    <stop offset="100%" stopColor={f.color} stopOpacity="0.58" />
                   </linearGradient>
                 ))}
               </defs>
 
-              {/* Left Gross Income Node */}
+              {/* Left Gross Income Bar */}
               <rect
                 x={leftX}
                 y={topPad}
                 width={nodeW}
                 height={usableH}
-                rx={6}
-                fill="#cbd5e1"
+                rx={4}
+                fill="#171717"
               />
               <text
                 x={leftX - 12}
                 y={topPad + usableH / 2 - 10}
                 textAnchor="end"
-                className="fill-slate-400 text-[12px] font-medium"
+                className="fill-neutral-500 text-[12px] font-medium"
               >
                 Gross Income
               </text>
@@ -255,7 +250,7 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                 x={leftX - 12}
                 y={topPad + usableH / 2 + 12}
                 textAnchor="end"
-                className="fill-slate-100 text-[18px] font-bold font-mono"
+                className="fill-neutral-900 text-[18px] font-bold font-mono"
               >
                 {formatCurrency(gross)}
               </text>
@@ -272,7 +267,7 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                     fill={`url(#grad-${f.id})`}
                     stroke={isHighlighted ? f.color : 'transparent'}
                     strokeWidth={isHighlighted ? 1.5 : 0}
-                    opacity={isDimmed ? 0.16 : isHighlighted ? 0.98 : 0.78}
+                    opacity={isDimmed ? 0.14 : isHighlighted ? 0.95 : 0.78}
                     className="cursor-pointer transition-opacity duration-150"
                     onMouseEnter={() => setHoveredId(f.id)}
                     onClick={() => setHoveredId((prev) => (prev === f.id ? null : f.id))}
@@ -288,7 +283,7 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                 return (
                   <g
                     key={`node-${f.id}`}
-                    opacity={isDimmed ? 0.35 : 1}
+                    opacity={isDimmed ? 0.3 : 1}
                     className="cursor-pointer transition-opacity duration-150"
                     onMouseEnter={() => setHoveredId(f.id)}
                     onClick={() => setHoveredId((prev) => (prev === f.id ? null : f.id))}
@@ -298,20 +293,20 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                       y={f.rightY0}
                       width={nodeW}
                       height={h}
-                      rx={4}
+                      rx={3}
                       fill={f.color}
                     />
                     <text
                       x={rightX + nodeW + 12}
                       y={midY - 3}
-                      className="fill-slate-200 text-[12.5px] font-semibold"
+                      className="fill-neutral-900 text-[12.5px] font-semibold"
                     >
                       {f.label}
                     </text>
                     <text
                       x={rightX + nodeW + 12}
                       y={midY + 13}
-                      className="fill-slate-400 text-[11.5px] font-mono"
+                      className="fill-neutral-500 text-[11.5px] font-mono"
                     >
                       {formatCurrency(f.value)} · {formatPercent(f.share)}
                     </text>
@@ -322,8 +317,8 @@ function SankeyView({ profile, updateProfile, taxResult }) {
           </div>
         )}
 
-        {/* Quick Bucket Legend Strip (useful on mobile & click-select) */}
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2">
+        {/* Bucket Summary Strip */}
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           {normalizedFlows.map((f) => {
             const active = hoveredId === f.id;
             return (
@@ -333,23 +328,23 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                 onMouseEnter={() => setHoveredId(f.id)}
                 onMouseLeave={() => setHoveredId(null)}
                 onClick={() => setHoveredId((prev) => (prev === f.id ? null : f.id))}
-                className={`rounded-xl border p-2.5 text-left transition-all ${
+                className={`rounded-lg border p-2.5 text-left transition-colors ${
                   active
-                    ? 'border-slate-500 bg-slate-800/90'
-                    : 'border-slate-800 bg-slate-950/70 hover:border-slate-700'
+                    ? 'border-neutral-400 bg-neutral-100'
+                    : 'border-neutral-200 bg-neutral-50/70 hover:border-neutral-300'
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-[11px] leading-snug text-slate-300">
+                <div className="flex items-center gap-1.5 text-[11px] leading-snug text-neutral-600">
                   <span
                     className="h-2 w-2 rounded-full shrink-0"
                     style={{ backgroundColor: f.color }}
                   />
                   <span>{f.label}</span>
                 </div>
-                <div className={`mt-1 font-mono text-sm font-bold ${f.textClass}`}>
+                <div className={`mt-1 font-mono text-sm font-bold tabular-nums ${f.textClass}`}>
                   {formatCurrency(f.value)}
                 </div>
-                <div className="font-mono text-[11px] text-slate-500">
+                <div className="font-mono text-[11px] text-neutral-500 tabular-nums">
                   {formatPercent(f.share)}
                 </div>
               </button>
@@ -361,18 +356,18 @@ function SankeyView({ profile, updateProfile, taxResult }) {
       {/* Side-by-Side Bracket Breakdown Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Federal Ordinary Brackets (2027) */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-2 mb-4">
+        <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-2 pb-4 border-b border-neutral-100 mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-sky-300 uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-neutral-900">
                 Federal Ordinary Brackets (2027)
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                IRS Rev. Proc. 2026-35 · Std Ded {formatCurrency(taxResult.fedStdDeduction)} ·
-                Ordinary Taxable {formatCurrency(taxResult.fedOrdinaryTaxable)}
+              <p className="text-xs text-neutral-500 mt-0.5">
+                Std Ded {formatCurrency(taxResult.fedStdDeduction)} · Ordinary Taxable{' '}
+                {formatCurrency(taxResult.fedOrdinaryTaxable)}
               </p>
             </div>
-            <span className="rounded-lg bg-sky-500/15 border border-sky-500/30 px-2.5 py-1 font-mono text-xs font-bold text-sky-300">
+            <span className="rounded bg-blue-50 border border-blue-200 px-2.5 py-0.5 font-mono text-xs font-semibold text-blue-800">
               {formatPercent(taxResult.marginalFedOrdinaryRate, 0)} top
             </span>
           </div>
@@ -383,35 +378,37 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-block w-11 rounded px-1.5 py-0.5 text-center font-mono font-bold ${
+                      className={`inline-block w-10 rounded px-1.5 py-0.5 text-center font-mono font-semibold ${
                         s.taxableInBracket > 0
-                          ? 'bg-sky-500/20 text-sky-300'
-                          : 'bg-slate-800 text-slate-500'
+                          ? 'bg-blue-50 text-blue-800 border border-blue-200/80'
+                          : 'bg-neutral-100 text-neutral-400'
                       }`}
                     >
                       {(s.rate * 100).toFixed(0)}%
                     </span>
-                    <span className="font-mono text-slate-400">
+                    <span className="font-mono text-neutral-600">
                       {formatBracketRange(s.min, s.max)}
                     </span>
                   </div>
-                  <div className="font-mono text-right">
+                  <div className="font-mono text-right tabular-nums">
                     <span
                       className={
-                        s.taxableInBracket > 0 ? 'text-slate-200 font-semibold' : 'text-slate-600'
+                        s.taxableInBracket > 0
+                          ? 'text-neutral-900 font-semibold'
+                          : 'text-neutral-400'
                       }
                     >
                       {formatCurrency(s.taxableInBracket)}
                     </span>
-                    <span className="text-slate-500 ml-2">
+                    <span className="text-neutral-500 ml-2">
                       ({formatCurrency(s.taxInBracket)})
                     </span>
                   </div>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
-                      s.isActive ? 'bg-sky-400' : 'bg-sky-500/70'
+                      s.isActive ? 'bg-blue-700' : 'bg-blue-500/80'
                     }`}
                     style={{ width: `${s.fillPct}%` }}
                   />
@@ -420,36 +417,36 @@ function SankeyView({ profile, updateProfile, taxResult }) {
             ))}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="mt-4 pt-3.5 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600">
             <span>
               Stacked LTCG Tax:{' '}
-              <strong className="font-mono text-slate-200">
+              <strong className="font-mono text-neutral-900">
                 {formatCurrency(taxResult.fedLtcgTax)}
               </strong>{' '}
               · NIIT (3.8%):{' '}
-              <strong className="font-mono text-slate-200">
+              <strong className="font-mono text-neutral-900">
                 {formatCurrency(taxResult.niitTax)}
               </strong>
             </span>
-            <span className="font-mono font-semibold text-sky-300">
+            <span className="font-mono font-semibold text-blue-800">
               Total Fed: {formatCurrency(taxResult.fedTotalIncomeTax)}
             </span>
           </div>
         </section>
 
         {/* California Form 540 Brackets */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-2 mb-4">
+        <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-2 pb-4 border-b border-neutral-100 mb-4">
             <div>
-              <h3 className="text-sm font-semibold text-amber-300 uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-neutral-900">
                 California Form 540 Brackets
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-neutral-500 mt-0.5">
                 Std Ded {formatCurrency(taxResult.caStdDeduction)} · CA Taxable{' '}
                 {formatCurrency(taxResult.caTaxableIncome)} (LTCG taxed as ordinary)
               </p>
             </div>
-            <span className="rounded-lg bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 font-mono text-xs font-bold text-amber-300">
+            <span className="rounded bg-amber-50 border border-amber-200 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-800">
               {formatPercent(taxResult.marginalCaRate, 1)} top
             </span>
           </div>
@@ -460,35 +457,37 @@ function SankeyView({ profile, updateProfile, taxResult }) {
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span
-                      className={`inline-block w-12 rounded px-1.5 py-0.5 text-center font-mono font-bold ${
+                      className={`inline-block w-11 rounded px-1.5 py-0.5 text-center font-mono font-semibold ${
                         s.taxableInBracket > 0
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-slate-800 text-slate-500'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+                          : 'bg-neutral-100 text-neutral-400'
                       }`}
                     >
                       {(s.rate * 100).toFixed(s.rate >= 0.09 ? 1 : 0)}%
                     </span>
-                    <span className="font-mono text-slate-400">
+                    <span className="font-mono text-neutral-600">
                       {formatBracketRange(s.min, s.max)}
                     </span>
                   </div>
-                  <div className="font-mono text-right">
+                  <div className="font-mono text-right tabular-nums">
                     <span
                       className={
-                        s.taxableInBracket > 0 ? 'text-slate-200 font-semibold' : 'text-slate-600'
+                        s.taxableInBracket > 0
+                          ? 'text-neutral-900 font-semibold'
+                          : 'text-neutral-400'
                       }
                     >
                       {formatCurrency(s.taxableInBracket)}
                     </span>
-                    <span className="text-slate-500 ml-2">
+                    <span className="text-neutral-500 ml-2">
                       ({formatCurrency(s.taxInBracket)})
                     </span>
                   </div>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
-                      s.isActive ? 'bg-amber-400' : 'bg-amber-500/70'
+                      s.isActive ? 'bg-amber-600' : 'bg-amber-500/80'
                     }`}
                     style={{ width: `${s.fillPct}%` }}
                   />
@@ -497,55 +496,53 @@ function SankeyView({ profile, updateProfile, taxResult }) {
             ))}
 
             {/* 1% Behavioral Health Services Tax over $1M */}
-            <div className="space-y-1 pt-1">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-block w-12 rounded px-1.5 py-0.5 text-center font-mono font-bold ${
-                      taxResult.caBhstTax > 0
-                        ? 'bg-rose-500/20 text-rose-300'
-                        : 'bg-slate-800 text-slate-500'
-                    }`}
-                  >
-                    +1%
-                  </span>
-                  <span className="font-mono text-slate-400">
-                    Behavioral Health Surcharge (&gt;$1.00M)
-                  </span>
-                </div>
-                <div className="font-mono text-right">
-                  <span
-                    className={
-                      taxResult.caBhstTax > 0 ? 'text-rose-300 font-semibold' : 'text-slate-600'
-                    }
-                  >
-                    {formatCurrency(Math.max(0, taxResult.caTaxableIncome - 1000000))}
-                  </span>
-                  <span className="text-slate-500 ml-2">
-                    ({formatCurrency(taxResult.caBhstTax)})
-                  </span>
-                </div>
+            <div className="pt-1 flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-block w-11 rounded px-1.5 py-0.5 text-center font-mono font-semibold ${
+                    taxResult.caBhstTax > 0
+                      ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                      : 'bg-neutral-100 text-neutral-400'
+                  }`}
+                >
+                  +1%
+                </span>
+                <span className="font-mono text-neutral-600">
+                  Behavioral Health Surcharge (&gt;$1.00M)
+                </span>
+              </div>
+              <div className="font-mono text-right tabular-nums">
+                <span
+                  className={
+                    taxResult.caBhstTax > 0 ? 'text-rose-800 font-semibold' : 'text-neutral-400'
+                  }
+                >
+                  {formatCurrency(Math.max(0, taxResult.caTaxableIncome - 1000000))}
+                </span>
+                <span className="text-neutral-500 ml-2">
+                  ({formatCurrency(taxResult.caBhstTax)})
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="mt-4 pt-3.5 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600">
             <span>
               Exemption Credit:{' '}
-              <strong className="font-mono text-emerald-300">
+              <strong className="font-mono text-emerald-700">
                 -{formatCurrency(taxResult.caExemptionCredit)}
               </strong>
               {taxResult.effectiveHsa > 0 && (
                 <>
                   {' '}
                   · HSA Add-Back:{' '}
-                  <strong className="font-mono text-amber-300">
+                  <strong className="font-mono text-amber-800">
                     +{formatCurrency(taxResult.effectiveHsa)}
                   </strong>
                 </>
               )}
             </span>
-            <span className="font-mono font-semibold text-amber-300">
+            <span className="font-mono font-semibold text-amber-800">
               Total CA: {formatCurrency(taxResult.caTotalIncomeTax)}
             </span>
           </div>

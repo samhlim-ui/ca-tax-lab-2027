@@ -13,7 +13,7 @@
   }
 }
 
-/* Custom sleek range slider for dark slate UI */
+/* Crisp light-mode range slider */
 input[type='range'].tax-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -22,40 +22,40 @@ input[type='range'].tax-slider {
 }
 
 input[type='range'].tax-slider::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 5px;
   border-radius: 9999px;
-  background: #1e293b;
+  background: #d4d4d8;
 }
 
 input[type='range'].tax-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  margin-top: -5px;
-  height: 16px;
-  width: 16px;
+  margin-top: -6px;
+  height: 17px;
+  width: 17px;
   border-radius: 9999px;
-  background: #38bdf8;
-  border: 2px solid #0f172a;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  background: #171717;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 0.12s ease, background-color 0.12s ease;
 }
 
 input[type='range'].tax-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
-  background: #7dd3fc;
+  transform: scale(1.1);
+  background: #1d4ed8;
 }
 
 input[type='range'].tax-slider::-moz-range-track {
-  height: 6px;
+  height: 5px;
   border-radius: 9999px;
-  background: #1e293b;
+  background: #d4d4d8;
 }
 
 input[type='range'].tax-slider::-moz-range-thumb {
-  height: 16px;
-  width: 16px;
+  height: 17px;
+  width: 17px;
   border-radius: 9999px;
-  background: #38bdf8;
-  border: 2px solid #0f172a;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  background: #171717;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }

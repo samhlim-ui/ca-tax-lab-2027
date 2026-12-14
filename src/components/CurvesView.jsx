@@ -1,5 +1,4 @@
 import React, { useMemo, useState, useCallback, memo } from 'react';
-import { Activity, ShieldAlert, Layers } from 'lucide-react';
 import {
   generateSweepData,
   formatCurrency,
@@ -52,8 +51,8 @@ function CurvesView({ profile, updateProfile, taxResult }) {
     [profile.filingStatus, profile.income1099, profile.ltcg, profile.k401, profile.hsa]
   );
 
-  const ssCap = TAX_CONFIG_2027.payroll.socialSecurity.wageBaseCap; // 192,300
-  const addlMedThreshold = taxResult.limits.addlMedicareThreshold; // 200k or 250k
+  const ssCap = TAX_CONFIG_2027.payroll.socialSecurity.wageBaseCap;
+  const addlMedThreshold = taxResult.limits.addlMedicareThreshold;
 
   // Chart geometry
   const svgW = 860;
@@ -64,7 +63,7 @@ function CurvesView({ profile, updateProfile, taxResult }) {
   const padB = 44;
   const plotW = svgW - padL - padR;
   const plotH = svgH - padT - padB;
-  const maxY = 0.6; // 60%
+  const maxY = 0.6;
 
   const xScale = (inc) => padL + (Math.min(Math.max(inc, 0), MAX_SWEEP) / MAX_SWEEP) * plotW;
   const yScale = (rate) => padT + plotH - (Math.min(Math.max(rate, 0), maxY) / maxY) * plotH;
@@ -145,8 +144,8 @@ function CurvesView({ profile, updateProfile, taxResult }) {
 
   return (
     <div className="space-y-6">
-      {/* Interactive $0-$500k W-2 Sweep Slider Bar */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      {/* Interactive $0-$500k W-2 Sweep Bar */}
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
           <div className="flex flex-wrap items-end gap-3">
             <CurrencyInput
@@ -157,36 +156,35 @@ function CurvesView({ profile, updateProfile, taxResult }) {
               className="w-56"
             />
             {taxResult.inputs.w2 > MAX_SWEEP && (
-              <span className="mb-2.5 rounded bg-amber-500/15 border border-amber-500/30 px-2 py-1 text-[11px] font-mono text-amber-300">
+              <span className="mb-2 rounded bg-amber-50 border border-amber-200 px-2 py-1 font-mono text-[11px] text-amber-800">
                 Above $500k chart ceiling
               </span>
             )}
           </div>
 
-          {/* Live Next-$1k Marginal & Effective Readouts */}
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2.5">
-              <div className="text-[11px] font-medium text-sky-300">
+            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2">
+              <div className="text-[11px] font-medium text-neutral-500">
                 Next-$1k Marginal Rate
               </div>
-              <div className="font-mono text-xl font-bold text-sky-300">
+              <div className="font-mono text-xl font-bold text-blue-800 tabular-nums">
                 {formatPercent(taxResult.next1kMarginalRate)}
               </div>
-              <div className="font-mono text-[10px] text-slate-400">
+              <div className="font-mono text-[10px] text-neutral-500 tabular-nums">
                 Fed {formatPercent(taxResult.next1kBreakdown.fed)} · CA{' '}
                 {formatPercent(taxResult.next1kBreakdown.ca)} · FICA/SDI{' '}
                 {formatPercent(taxResult.next1kBreakdown.payroll)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5">
-              <div className="text-[11px] font-medium text-emerald-300">
+            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2">
+              <div className="text-[11px] font-medium text-neutral-500">
                 Effective Total Rate
               </div>
-              <div className="font-mono text-xl font-bold text-emerald-300">
+              <div className="font-mono text-xl font-bold text-emerald-800 tabular-nums">
                 {formatPercent(taxResult.effectiveTotalRate)}
               </div>
-              <div className="font-mono text-[10px] text-slate-400">
+              <div className="font-mono text-[10px] text-neutral-500 tabular-nums">
                 Total Tax {formatCurrency(taxResult.totalTax)}
               </div>
             </div>
@@ -203,34 +201,34 @@ function CurvesView({ profile, updateProfile, taxResult }) {
           onChange={(e) => updateProfile({ w2: Number(e.target.value) })}
           className="tax-slider w-full"
         />
-        <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-slate-500">
+        <div className="mt-1.5 flex items-center justify-between font-mono text-[11px] text-neutral-400">
           <span>$0</span>
           <span>$100k</span>
-          <span className="text-amber-400/90">$192.3k SS Cap</span>
+          <span className="text-amber-700 font-medium">$192.3k SS Cap</span>
           <span>$300k</span>
           <span>$400k</span>
           <span>$500k</span>
         </div>
       </section>
 
-      {/* Custom SVG Rate Curves & Cliffs Chart */}
-      <section className="rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+      {/* Light-Mode SVG Rate Curves Chart */}
+      <section className="rounded-xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-100">
+            <h2 className="text-sm font-semibold text-neutral-900">
               Combined Marginal Rate vs. Effective Total Rate (2027)
             </h2>
-            <p className="text-xs text-slate-400">
-              Click or hover anywhere on the chart to inspect or jump to that W-2 income
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Hover to inspect any income level, or click the chart to set your W-2 salary
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs">
-            <span className="inline-flex items-center gap-1.5 text-sky-300 font-medium">
-              <span className="h-0.5 w-4 bg-sky-400 inline-block" />
+            <span className="inline-flex items-center gap-1.5 text-blue-800 font-medium">
+              <span className="h-0.5 w-4 bg-blue-700 inline-block" />
               Combined Marginal (Next $1k)
             </span>
-            <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
-              <span className="h-0.5 w-4 bg-emerald-400 inline-block" />
+            <span className="inline-flex items-center gap-1.5 text-emerald-800 font-medium">
+              <span className="h-0.5 w-4 bg-emerald-700 inline-block" />
               Effective Total Rate
             </span>
           </div>
@@ -247,9 +245,9 @@ function CurvesView({ profile, updateProfile, taxResult }) {
             onClick={handleSvgClick}
           >
             <defs>
-              <linearGradient id="eff-area-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.01" />
+              <linearGradient id="eff-area-grad-light" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#047857" stopOpacity="0.14" />
+                <stop offset="100%" stopColor="#047857" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
@@ -263,14 +261,14 @@ function CurvesView({ profile, updateProfile, taxResult }) {
                     x2={svgW - padR}
                     y1={y}
                     y2={y}
-                    stroke="#1e293b"
+                    stroke="#e5e7eb"
                     strokeWidth={1}
                   />
                   <text
                     x={padL - 10}
                     y={y + 4}
                     textAnchor="end"
-                    className="fill-slate-500 text-[11px] font-mono"
+                    className="fill-neutral-500 text-[11px] font-mono"
                   >
                     {(rate * 100).toFixed(0)}%
                   </text>
@@ -288,15 +286,14 @@ function CurvesView({ profile, updateProfile, taxResult }) {
                     x2={x}
                     y1={padT}
                     y2={svgH - padB}
-                    stroke="#1e293b"
-                    strokeDasharray="2 4"
+                    stroke="#f3f4f6"
                     strokeWidth={1}
                   />
                   <text
                     x={x}
                     y={svgH - padB + 20}
                     textAnchor="middle"
-                    className="fill-slate-400 text-[11px] font-mono"
+                    className="fill-neutral-500 text-[11px] font-mono"
                   >
                     {inc === 0 ? '$0' : `$${inc / 1000}k`}
                   </text>
@@ -311,25 +308,24 @@ function CurvesView({ profile, updateProfile, taxResult }) {
                 x2={xScale(ssCap)}
                 y1={padT}
                 y2={svgH - padB}
-                stroke="#f59e0b"
-                strokeWidth={1.5}
-                strokeDasharray="5 4"
+                stroke="#b45309"
+                strokeWidth={1.25}
+                strokeDasharray="4 4"
               />
               <rect
                 x={xScale(ssCap) - 154}
                 y={padT + 6}
                 width={148}
                 height={22}
-                rx={5}
-                fill="#0f172a"
-                stroke="#f59e0b"
-                strokeOpacity={0.65}
+                rx={4}
+                fill="#fffbeb"
+                stroke="#fcd34d"
               />
               <text
                 x={xScale(ssCap) - 80}
                 y={padT + 20.5}
                 textAnchor="middle"
-                className="fill-amber-300 text-[10px] font-mono font-semibold"
+                className="fill-amber-900 text-[10px] font-mono font-semibold"
               >
                 SS Cap $192.3k (-6.2%)
               </text>
@@ -342,37 +338,36 @@ function CurvesView({ profile, updateProfile, taxResult }) {
                 x2={xScale(addlMedThreshold)}
                 y1={padT}
                 y2={svgH - padB}
-                stroke="#f43f5e"
-                strokeWidth={1.5}
-                strokeDasharray="5 4"
+                stroke="#be123c"
+                strokeWidth={1.25}
+                strokeDasharray="4 4"
               />
               <rect
                 x={xScale(addlMedThreshold) + 6}
                 y={padT + 34}
                 width={152}
                 height={22}
-                rx={5}
-                fill="#0f172a"
-                stroke="#f43f5e"
-                strokeOpacity={0.65}
+                rx={4}
+                fill="#fff1f2"
+                stroke="#fda4af"
               />
               <text
                 x={xScale(addlMedThreshold) + 82}
                 y={padT + 48.5}
                 textAnchor="middle"
-                className="fill-rose-300 text-[10px] font-mono font-semibold"
+                className="fill-rose-900 text-[10px] font-mono font-semibold"
               >
                 Addl Med ${addlMedThreshold / 1000}k (+0.9%)
               </text>
             </g>
 
             {/* Effective Rate Area & Curve */}
-            <path d={effectiveAreaPath} fill="url(#eff-area-grad)" />
+            <path d={effectiveAreaPath} fill="url(#eff-area-grad-light)" />
             <path
               d={effectivePath}
               fill="none"
-              stroke="#10b981"
-              strokeWidth={2.5}
+              stroke="#047857"
+              strokeWidth={2.25}
               strokeLinejoin="round"
             />
 
@@ -380,8 +375,8 @@ function CurvesView({ profile, updateProfile, taxResult }) {
             <path
               d={marginalPath}
               fill="none"
-              stroke="#38bdf8"
-              strokeWidth={2.5}
+              stroke="#1d4ed8"
+              strokeWidth={2.25}
               strokeLinejoin="round"
             />
 
@@ -393,7 +388,7 @@ function CurvesView({ profile, updateProfile, taxResult }) {
                   x2={xScale(hoverPoint.income)}
                   y1={padT}
                   y2={svgH - padB}
-                  stroke="#64748b"
+                  stroke="#9ca3af"
                   strokeWidth={1}
                   strokeDasharray="3 3"
                 />
@@ -401,62 +396,60 @@ function CurvesView({ profile, updateProfile, taxResult }) {
                   cx={xScale(hoverPoint.income)}
                   cy={yScale(hoverPoint.marginalRate)}
                   r={4}
-                  fill="#38bdf8"
-                  stroke="#0f172a"
+                  fill="#1d4ed8"
+                  stroke="#ffffff"
                   strokeWidth={1.5}
                 />
                 <circle
                   cx={xScale(hoverPoint.income)}
                   cy={yScale(hoverPoint.effectiveRate)}
                   r={4}
-                  fill="#10b981"
-                  stroke="#0f172a"
+                  fill="#047857"
+                  stroke="#ffffff"
                   strokeWidth={1.5}
                 />
               </g>
             )}
 
-            {/* Current User W-2 Vertical White Marker + Live Dots */}
+            {/* Current User W-2 Vertical Ink Marker + Live Dots */}
             <g>
               <line
                 x1={markerX}
                 x2={markerX}
                 y1={padT}
                 y2={svgH - padB}
-                stroke="#ffffff"
-                strokeWidth={1.75}
-                strokeOpacity={0.85}
+                stroke="#171717"
+                strokeWidth={1.5}
               />
               <circle
                 cx={markerX}
                 cy={markerMarginalY}
-                r={6}
-                fill="#38bdf8"
+                r={5.5}
+                fill="#1d4ed8"
                 stroke="#ffffff"
                 strokeWidth={2}
               />
               <circle
                 cx={markerX}
                 cy={markerEffectiveY}
-                r={6}
-                fill="#10b981"
+                r={5.5}
+                fill="#047857"
                 stroke="#ffffff"
                 strokeWidth={2}
               />
-              {/* Top pill showing current W-2 */}
               <rect
                 x={Math.min(Math.max(markerX - 38, padL), svgW - padR - 76)}
                 y={6}
                 width={76}
                 height={20}
-                rx={5}
-                fill="#f8fafc"
+                rx={4}
+                fill="#171717"
               />
               <text
                 x={Math.min(Math.max(markerX, padL + 38), svgW - padR - 38)}
                 y={19.5}
                 textAnchor="middle"
-                className="fill-slate-950 text-[10.5px] font-mono font-bold"
+                className="fill-white text-[10.5px] font-mono font-bold"
               >
                 {formatCurrency(clampedW2)}
               </text>
@@ -465,21 +458,21 @@ function CurvesView({ profile, updateProfile, taxResult }) {
         </div>
 
         {/* Hover Readout Strip */}
-        <div className="mt-2 min-h-[24px] flex items-center justify-between text-xs text-slate-400">
+        <div className="mt-2 min-h-[24px] flex items-center justify-between text-xs text-neutral-500">
           {hoverPoint ? (
-            <span className="font-mono text-slate-200">
-              Inspecting W-2 {formatCurrency(hoverPoint.income)}: Marginal{' '}
-              <strong className="text-sky-300">{formatPercent(hoverPoint.marginalRate)}</strong> ·
+            <span className="font-mono text-neutral-800">
+              W-2 {formatCurrency(hoverPoint.income)}: Marginal{' '}
+              <strong className="text-blue-800">{formatPercent(hoverPoint.marginalRate)}</strong> ·
               Effective{' '}
-              <strong className="text-emerald-300">
+              <strong className="text-emerald-800">
                 {formatPercent(hoverPoint.effectiveRate)}
               </strong>{' '}
-              <span className="text-slate-500">(click to set W-2)</span>
+              <span className="text-neutral-500">(click to set W-2)</span>
             </span>
           ) : (
             <span>
-              Notice the sharp -6.2% marginal drop at the $192,300 Social Security cap while CA
-              SDI remains 1.4% uncapped.
+              The -6.2% marginal drop occurs at the $192,300 Social Security cap while CA SDI
+              remains 1.4% uncapped.
             </span>
           )}
         </div>
@@ -487,26 +480,24 @@ function CurvesView({ profile, updateProfile, taxResult }) {
 
       {/* 3 Diagnostic Cards Below Chart */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {/* Card 1: Federal Marginal Bracket */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-              Federal Marginal Bracket
-            </span>
-            <Layers className="h-4 w-4 text-sky-400" />
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+          <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
+            Federal Marginal Bracket
           </div>
-          <div className="font-mono text-3xl font-bold text-slate-100">
+          <div className="font-mono text-3xl font-bold text-blue-800 tabular-nums">
             {formatPercent(taxResult.marginalFedOrdinaryRate, 0)}
           </div>
-          <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+          <p className="mt-2 text-xs text-neutral-600 leading-relaxed">
             Ordinary taxable income:{' '}
-            <span className="font-mono text-slate-200">
+            <span className="font-mono font-medium text-neutral-900">
               {formatCurrency(taxResult.fedOrdinaryTaxable)}
             </span>
             .{' '}
             {fedHeadroom.nextRate !== null ? (
               <>
-                <span className="font-mono text-sky-300">{formatCurrency(fedHeadroom.room)}</span>{' '}
+                <span className="font-mono font-medium text-neutral-900">
+                  {formatCurrency(fedHeadroom.room)}
+                </span>{' '}
                 before entering the {formatPercent(fedHeadroom.nextRate, 0)} bracket.
               </>
             ) : (
@@ -515,26 +506,24 @@ function CurvesView({ profile, updateProfile, taxResult }) {
           </p>
         </div>
 
-        {/* Card 2: California Marginal Bracket */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-              California Marginal Bracket
-            </span>
-            <Activity className="h-4 w-4 text-amber-400" />
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+          <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
+            California Marginal Bracket
           </div>
-          <div className="font-mono text-3xl font-bold text-slate-100">
+          <div className="font-mono text-3xl font-bold text-amber-800 tabular-nums">
             {formatPercent(taxResult.marginalCaRate, 1)}
           </div>
-          <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+          <p className="mt-2 text-xs text-neutral-600 leading-relaxed">
             CA taxable income:{' '}
-            <span className="font-mono text-slate-200">
+            <span className="font-mono font-medium text-neutral-900">
               {formatCurrency(taxResult.caTaxableIncome)}
             </span>
             .{' '}
             {caHeadroom.nextRate !== null ? (
               <>
-                <span className="font-mono text-amber-300">{formatCurrency(caHeadroom.room)}</span>{' '}
+                <span className="font-mono font-medium text-neutral-900">
+                  {formatCurrency(caHeadroom.room)}
+                </span>{' '}
                 before the {formatPercent(caHeadroom.nextRate, 1)} tier.
               </>
             ) : (
@@ -543,36 +532,30 @@ function CurvesView({ profile, updateProfile, taxResult }) {
           </p>
         </div>
 
-        {/* Card 3: 2027 Payroll Cliff Status */}
-        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-rose-400">
-              2027 Payroll Cliff Status
-            </span>
-            <ShieldAlert className="h-4 w-4 text-rose-400" />
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+          <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
+            2027 Payroll Cliff Status
           </div>
           {taxResult.ssCapReachedByW2 ? (
             <>
-              <div className="font-mono text-2xl font-bold text-emerald-400">
-                SS Cap Reached
-              </div>
-              <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-                W-2 wages exceed the <span className="font-mono text-slate-200">$192,300</span>{' '}
-                2027 SS cap (-6.2% saved on incremental W-2).{' '}
-                <strong className="text-rose-300">CA SDI stays uncapped at 1.4%</strong> on every
-                W-2 dollar.
+              <div className="font-mono text-2xl font-bold text-emerald-800">SS Cap Reached</div>
+              <p className="mt-2 text-xs text-neutral-600 leading-relaxed">
+                W-2 exceeds the <span className="font-mono text-neutral-900">$192,300</span> 2027
+                Social Security cap (-6.2% saved on incremental W-2).{' '}
+                <strong className="text-neutral-900">CA SDI stays uncapped at 1.4%</strong>.
               </p>
             </>
           ) : (
             <>
-              <div className="font-mono text-2xl font-bold text-amber-300">
+              <div className="font-mono text-2xl font-bold text-neutral-900 tabular-nums">
                 {formatCurrency(taxResult.ssCapRemaining)}{' '}
-                <span className="text-sm font-normal text-slate-400">to cap</span>
+                <span className="text-sm font-normal text-neutral-500">to cap</span>
               </div>
-              <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-                Dollars remaining until the <span className="font-mono text-slate-200">$192,300</span>{' '}
+              <p className="mt-2 text-xs text-neutral-600 leading-relaxed">
+                Remaining until the <span className="font-mono text-neutral-900">$192,300</span>{' '}
                 Social Security cap (-6.2% cliff). Note:{' '}
-                <strong className="text-rose-300">CA SDI stays uncapped at 1.4%</strong> for 2027.
+                <strong className="text-neutral-900">CA SDI stays uncapped at 1.4%</strong> for
+                2027.
               </p>
             </>
           )}

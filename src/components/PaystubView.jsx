@@ -1,10 +1,9 @@
 import React, { useState, useMemo, memo } from 'react';
-import { Receipt, CheckCircle2, Info } from 'lucide-react';
 import { PAY_FREQUENCIES, TAX_CONFIG_2027 } from '../data/taxConfig2027.js';
 import { calculatePaystub, formatCurrency, formatPercent } from '../engine/taxEngine.js';
 
 function PaystubView({ profile, updateProfile }) {
-  const [k401Mode, setK401Mode] = useState('$'); // '$' or '%'
+  const [k401Mode, setK401Mode] = useState('$');
   const [grossDraft, setGrossDraft] = useState(null);
   const [k401PctDraft, setK401PctDraft] = useState(null);
 
@@ -51,13 +50,11 @@ function PaystubView({ profile, updateProfile }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Left Panel: Paycheck Controls */}
-      <section className="lg:col-span-5 rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6 space-y-5">
+      <section className="lg:col-span-5 rounded-xl border border-neutral-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
         <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-sky-400">
-            Paycheck Configuration
-          </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Bi-directionally synced with your 2027 W-2 baseline
+          <h2 className="text-sm font-semibold text-neutral-900">Paycheck Settings</h2>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Synced bi-directionally with your 2027 W-2 salary
           </p>
         </div>
 
@@ -65,7 +62,7 @@ function PaystubView({ profile, updateProfile }) {
         <div>
           <label
             htmlFor="pay-frequency"
-            className="block text-xs font-medium text-slate-300 mb-1.5"
+            className="block text-xs font-medium text-neutral-700 mb-1.5"
           >
             Pay Frequency
           </label>
@@ -76,7 +73,7 @@ function PaystubView({ profile, updateProfile }) {
               setGrossDraft(null);
               updateProfile({ payFrequency: e.target.value });
             }}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
+            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
           >
             {PAY_FREQUENCIES.map((freq) => (
               <option key={freq.id} value={freq.id}>
@@ -91,12 +88,12 @@ function PaystubView({ profile, updateProfile }) {
           <div>
             <label
               htmlFor="paystub-annual-w2"
-              className="block text-xs font-medium text-slate-300 mb-1.5"
+              className="block text-xs font-medium text-neutral-700 mb-1.5"
             >
               Annual W-2 Salary
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
                 $
               </span>
               <input
@@ -106,7 +103,7 @@ function PaystubView({ profile, updateProfile }) {
                 step={1000}
                 value={profile.w2}
                 onChange={(e) => handleAnnualW2Change(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
+                className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-7 pr-3 font-mono text-sm font-medium text-neutral-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
               />
             </div>
           </div>
@@ -114,12 +111,12 @@ function PaystubView({ profile, updateProfile }) {
           <div>
             <label
               htmlFor="paystub-gross-check"
-              className="block text-xs font-medium text-slate-300 mb-1.5"
+              className="block text-xs font-medium text-neutral-700 mb-1.5"
             >
               Gross Per Check
             </label>
             <div className="relative">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
                 $
               </span>
               <input
@@ -130,40 +127,40 @@ function PaystubView({ profile, updateProfile }) {
                 value={grossDraft !== null ? grossDraft : Number(stub.grossPerCheck.toFixed(2))}
                 onChange={(e) => handleGrossPerCheckChange(e.target.value)}
                 onBlur={() => setGrossDraft(null)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/25"
+                className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-7 pr-3 font-mono text-sm font-medium text-neutral-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
               />
             </div>
           </div>
         </div>
 
         {/* $ vs % 401(k) Contribution Toggle + Cap Progress Bar */}
-        <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-4 space-y-3">
+        <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="paystub-k401" className="text-xs font-medium text-slate-300">
+            <label htmlFor="paystub-k401" className="text-xs font-medium text-neutral-700">
               401(k) Contribution
             </label>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setK401PctDraft(null);
                   updateProfile({ k401: k401Limit });
                 }}
-                className="rounded-md border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[11px] font-medium text-violet-300 hover:bg-violet-500/20 transition-colors"
+                className="text-[11px] font-medium text-blue-700 hover:underline"
               >
                 Max $25.5k
               </button>
-              <div className="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs font-mono">
+              <div className="inline-flex rounded-md border border-neutral-300 bg-white p-0.5 text-xs font-mono">
                 <button
                   type="button"
                   onClick={() => {
                     setK401PctDraft(null);
                     setK401Mode('$');
                   }}
-                  className={`rounded-md px-2 py-0.5 transition-colors ${
+                  className={`rounded px-2 py-0.5 transition-colors ${
                     k401Mode === '$'
-                      ? 'bg-sky-500 text-slate-950 font-bold'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-neutral-900 text-white font-semibold'
+                      : 'text-neutral-600 hover:text-neutral-900'
                   }`}
                 >
                   $
@@ -174,10 +171,10 @@ function PaystubView({ profile, updateProfile }) {
                     setK401PctDraft(null);
                     setK401Mode('%');
                   }}
-                  className={`rounded-md px-2 py-0.5 transition-colors ${
+                  className={`rounded px-2 py-0.5 transition-colors ${
                     k401Mode === '%'
-                      ? 'bg-sky-500 text-slate-950 font-bold'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-neutral-900 text-white font-semibold'
+                      : 'text-neutral-600 hover:text-neutral-900'
                   }`}
                 >
                   %
@@ -187,7 +184,7 @@ function PaystubView({ profile, updateProfile }) {
           </div>
 
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
               {k401Mode === '$' ? '$' : '%'}
             </span>
             <input
@@ -205,26 +202,23 @@ function PaystubView({ profile, updateProfile }) {
               }
               onChange={(e) => handleK401Change(e.target.value)}
               onBlur={() => setK401PctDraft(null)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 py-2 pl-7 pr-16 font-mono text-sm text-slate-100 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/25"
+              className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-7 pr-16 font-mono text-sm font-medium text-neutral-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
             />
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[11px] text-slate-500">
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[11px] text-neutral-400">
               {k401Mode === '$' ? '/ year' : 'of W-2'}
             </span>
           </div>
 
-          {/* Progress Bar toward $25,500 2027 Cap */}
           <div>
             <div className="flex items-center justify-between text-[11px] font-mono mb-1">
-              <span className="text-slate-400">
+              <span className="text-neutral-600">
                 {formatCurrency(stub.annualK401)} / {formatCurrency(k401Limit)} (2027 cap)
               </span>
-              <span className="text-violet-300 font-semibold">
-                {stub.k401CapPct.toFixed(0)}%
-              </span>
+              <span className="text-neutral-900 font-semibold">{stub.k401CapPct.toFixed(0)}%</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-violet-500 to-sky-400 transition-all duration-300"
+                className="h-full rounded-full bg-indigo-600 transition-all duration-300"
                 style={{ width: `${stub.k401CapPct}%` }}
               />
             </div>
@@ -234,15 +228,15 @@ function PaystubView({ profile, updateProfile }) {
         {/* HSA Contribution */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="paystub-hsa" className="text-xs font-medium text-slate-300">
+            <label htmlFor="paystub-hsa" className="text-xs font-medium text-neutral-700">
               Annual HSA (Federal Pre-Tax Only)
             </label>
-            <span className="font-mono text-[11px] text-amber-400">
+            <span className="font-mono text-[11px] text-neutral-500">
               Max {formatCurrency(hsaLimit)}
             </span>
           </div>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-neutral-400">
               $
             </span>
             <input
@@ -253,27 +247,27 @@ function PaystubView({ profile, updateProfile }) {
               step={250}
               value={profile.hsa}
               onChange={(e) => handleHsaChange(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-7 pr-3 font-mono text-sm text-slate-100 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/25"
+              className="w-full rounded-lg border border-neutral-300 bg-white py-2 pl-7 pr-3 font-mono text-sm font-medium text-neutral-900 shadow-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
             />
           </div>
         </div>
 
         {/* YTD Social Security Cap Checkbox */}
-        <label className="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-3.5 cursor-pointer hover:border-slate-700 transition-colors">
+        <label className="flex items-start gap-3 rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 cursor-pointer hover:border-neutral-300 transition-colors">
           <input
             type="checkbox"
             checked={Boolean(profile.ssCapReached)}
             onChange={(e) => updateProfile({ ssCapReached: e.target.checked })}
-            className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500/30"
+            className="mt-0.5 h-4 w-4 rounded border-neutral-400 text-neutral-900 focus:ring-neutral-900"
           />
           <div className="text-xs leading-relaxed">
-            <div className="font-semibold text-slate-200">
+            <div className="font-semibold text-neutral-900">
               YTD Social Security Cap ($192,300) already reached?
             </div>
-            <div className="text-slate-400 mt-0.5">
-              Drops 6.2% Social Security to $0.00 on this stub. CA SDI (1.4%) remains uncapped.
+            <div className="text-neutral-600 mt-0.5">
+              Drops 6.2% Social Security to $0.00 on this paycheck. CA SDI (1.4%) remains uncapped.
               {stub.paychecksToSsCap && stub.paychecksToSsCap <= periods && (
-                <span className="block text-sky-400/90 mt-1 font-mono">
+                <span className="block text-blue-700 mt-1 font-mono">
                   Est. reached around paycheck #{stub.paychecksToSsCap} of {periods}.
                 </span>
               )}
@@ -282,178 +276,171 @@ function PaystubView({ profile, updateProfile }) {
         </label>
       </section>
 
-      {/* Right Panel: Monospace California Earnings Statement */}
-      <section className="lg:col-span-7 rounded-2xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
-        <div className="rounded-xl border border-slate-800 bg-slate-950 p-5 sm:p-6 font-mono text-sm shadow-inner">
-          {/* Stub Header */}
-          <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-dashed border-slate-800">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                <Receipt className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="text-sm sm:text-base font-bold text-slate-100 tracking-tight">
-                  CALIFORNIA EARNINGS STATEMENT
-                </h3>
-                <p className="text-[11px] text-slate-400">
-                  2027 Estimated Paystub · {stub.frequency.label} · Status:{' '}
-                  {profile.filingStatus.toUpperCase()}
-                </p>
-              </div>
-            </div>
-            <span className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] text-sky-300">
-              TAX YEAR 2027
-            </span>
+      {/* Right Panel: Crisp Paper-Style Monospace California Earnings Statement */}
+      <section className="lg:col-span-7 rounded-xl border border-neutral-300 bg-white shadow-sm overflow-hidden">
+        <div className="border-b border-neutral-200 bg-neutral-100/80 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 font-mono">
+          <div>
+            <h3 className="text-sm sm:text-base font-bold text-neutral-900 tracking-tight">
+              CALIFORNIA EARNINGS STATEMENT
+            </h3>
+            <p className="text-[11px] text-neutral-600">
+              2027 Estimated Paystub · {stub.frequency.label} · Status:{' '}
+              {profile.filingStatus.toUpperCase()}
+            </p>
           </div>
+          <span className="rounded border border-neutral-300 bg-white px-2 py-0.5 text-[11px] font-semibold text-neutral-700">
+            TAX YEAR 2027
+          </span>
+        </div>
 
+        <div className="p-5 sm:p-6 font-mono text-sm">
           {/* Column Headers */}
-          <div className="grid grid-cols-12 gap-2 py-2.5 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-800">
+          <div className="grid grid-cols-12 gap-2 pb-2 text-[11px] uppercase tracking-wider text-neutral-500 border-b border-neutral-300">
             <div className="col-span-6">Earnings / Deductions</div>
             <div className="col-span-3 text-right">Per Check</div>
             <div className="col-span-3 text-right">Annualized</div>
           </div>
 
           {/* Gross Pay */}
-          <div className="grid grid-cols-12 gap-2 py-3 border-b border-slate-800/80 text-slate-100 font-bold">
+          <div className="grid grid-cols-12 gap-2 py-3 border-b border-neutral-200 text-neutral-900 font-bold tabular-nums">
             <div className="col-span-6">Gross Pay (W-2)</div>
             <div className="col-span-3 text-right">
               {formatCurrency(stub.grossPerCheck, { decimals: 2 })}
             </div>
-            <div className="col-span-3 text-right text-slate-400 font-normal">
+            <div className="col-span-3 text-right text-neutral-500 font-normal">
               {formatCurrency(stub.annualW2)}
             </div>
           </div>
 
           {/* Pre-Tax Deductions */}
-          <div className="py-2 border-b border-slate-800/80 space-y-2 text-xs sm:text-sm">
-            <div className="text-[10px] uppercase tracking-wider text-violet-400 pt-1">
+          <div className="py-2.5 border-b border-neutral-200 space-y-2 text-xs sm:text-sm tabular-nums">
+            <div className="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">
               Pre-Tax Deductions
             </div>
-            <div className="grid grid-cols-12 gap-2 text-slate-300">
+            <div className="grid grid-cols-12 gap-2 text-neutral-800">
               <div className="col-span-6">Pre-Tax 401(k)</div>
-              <div className="col-span-3 text-right text-violet-300">
+              <div className="col-span-3 text-right text-indigo-800">
                 -{formatCurrency(stub.k401PerCheck, { decimals: 2 })}
               </div>
-              <div className="col-span-3 text-right text-slate-500">
+              <div className="col-span-3 text-right text-neutral-500">
                 -{formatCurrency(stub.annualK401)}
               </div>
             </div>
-            <div className="grid grid-cols-12 gap-2 text-slate-300">
+            <div className="grid grid-cols-12 gap-2 text-neutral-800">
               <div className="col-span-6 flex flex-wrap items-center gap-1.5">
                 <span>Pre-Tax HSA</span>
-                <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] text-amber-300">
+                <span className="rounded bg-amber-50 border border-amber-200 px-1 py-0.5 text-[10px] text-amber-800">
                   Fed Only
                 </span>
               </div>
-              <div className="col-span-3 text-right text-violet-300">
+              <div className="col-span-3 text-right text-indigo-800">
                 -{formatCurrency(stub.hsaPerCheck, { decimals: 2 })}
               </div>
-              <div className="col-span-3 text-right text-slate-500">
+              <div className="col-span-3 text-right text-neutral-500">
                 -{formatCurrency(stub.hsaPerCheck * periods)}
               </div>
             </div>
           </div>
 
           {/* Taxes Withheld */}
-          <div className="py-2 border-b border-dashed border-slate-700 space-y-2 text-xs sm:text-sm">
-            <div className="text-[10px] uppercase tracking-wider text-sky-400 pt-1">
+          <div className="py-2.5 border-b border-dashed border-neutral-300 space-y-2 text-xs sm:text-sm tabular-nums">
+            <div className="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">
               Taxes Withheld
             </div>
-            <div className="grid grid-cols-12 gap-2 text-slate-300">
+            <div className="grid grid-cols-12 gap-2 text-neutral-800">
               <div className="col-span-6">Federal Withholding</div>
-              <div className="col-span-3 text-right text-sky-300">
+              <div className="col-span-3 text-right text-neutral-900">
                 -{formatCurrency(stub.fedWithholdingPerCheck, { decimals: 2 })}
               </div>
-              <div className="col-span-3 text-right text-slate-500">
+              <div className="col-span-3 text-right text-neutral-500">
                 -{formatCurrency(stub.fedWithholdingPerCheck * periods)}
               </div>
             </div>
 
-            <div className="grid grid-cols-12 gap-2 text-slate-300">
+            <div className="grid grid-cols-12 gap-2 text-neutral-800">
               <div className="col-span-6">CA State Tax (Form 540)</div>
-              <div className="col-span-3 text-right text-amber-300">
+              <div className="col-span-3 text-right text-neutral-900">
                 -{formatCurrency(stub.caTaxPerCheck, { decimals: 2 })}
               </div>
-              <div className="col-span-3 text-right text-slate-500">
+              <div className="col-span-3 text-right text-neutral-500">
                 -{formatCurrency(stub.caTaxPerCheck * periods)}
               </div>
             </div>
 
-            <div className="grid grid-cols-12 gap-2 text-slate-300">
+            <div className="grid grid-cols-12 gap-2 text-neutral-800">
               <div className="col-span-6 flex flex-wrap items-center gap-1.5">
                 <span>Social Security (6.2%)</span>
                 {stub.ssCapReached && (
-                  <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" />
+                  <span className="rounded bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                     CAP REACHED
                   </span>
                 )}
               </div>
               <div
                 className={`col-span-3 text-right ${
-                  stub.ssCapReached ? 'text-emerald-400 font-bold' : 'text-rose-300'
+                  stub.ssCapReached ? 'text-emerald-700 font-bold' : 'text-neutral-900'
                 }`}
               >
                 {stub.ssCapReached
                   ? '$0.00'
                   : `-${formatCurrency(stub.ssPerCheck, { decimals: 2 })}`}
               </div>
-              <div className="col-span-3 text-right text-slate-500">
+              <div className="col-span-3 text-right text-neutral-500">
                 {stub.ssCapReached
                   ? '$0'
                   : `-${formatCurrency(Math.min(stub.annualW2, 192300) * 0.062)}`}
               </div>
             </div>
 
-            <div className="grid grid-cols-12 gap-2 text-slate-300">
+            <div className="grid grid-cols-12 gap-2 text-neutral-800">
               <div className="col-span-6">
                 Medicare (1.45%)
                 {stub.addlMedicarePerCheck > 0 && (
-                  <span className="text-[10px] text-rose-300 block">
+                  <span className="text-[10px] text-rose-700 block">
                     +0.9% Addl Medicare included
                   </span>
                 )}
               </div>
-              <div className="col-span-3 text-right text-rose-300">
+              <div className="col-span-3 text-right text-neutral-900">
                 -{formatCurrency(stub.medicareTotalPerCheck, { decimals: 2 })}
               </div>
-              <div className="col-span-3 text-right text-slate-500">
+              <div className="col-span-3 text-right text-neutral-500">
                 -{formatCurrency(stub.medicareTotalPerCheck * periods)}
               </div>
             </div>
 
-            <div className="grid grid-cols-12 gap-2 text-slate-300">
+            <div className="grid grid-cols-12 gap-2 text-neutral-800">
               <div className="col-span-6 flex flex-wrap items-center gap-1.5">
                 <span>CA SDI (1.4%)</span>
-                <span className="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] text-rose-300">
+                <span className="rounded bg-rose-50 border border-rose-200 px-1 py-0.5 text-[10px] text-rose-800">
                   Uncapped
                 </span>
               </div>
-              <div className="col-span-3 text-right text-rose-300">
+              <div className="col-span-3 text-right text-neutral-900">
                 -{formatCurrency(stub.caSdiPerCheck, { decimals: 2 })}
               </div>
-              <div className="col-span-3 text-right text-slate-500">
+              <div className="col-span-3 text-right text-neutral-500">
                 -{formatCurrency(stub.caSdiPerCheck * periods)}
               </div>
             </div>
           </div>
 
-          {/* Highlighted Net Take-Home Banner */}
-          <div className="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+          {/* Net Take-Home Banner */}
+          <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50/70 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-emerald-300">
+                <div className="text-[11px] uppercase tracking-wider font-semibold text-emerald-900">
                   Net Take-Home Pay (Per Check)
                 </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-emerald-700 mt-0.5">
                   {formatPercent(netPctOfGross)} of gross paycheck deposited
                 </div>
               </div>
-              <div className="text-right">
-                <div className="text-2xl sm:text-3xl font-bold text-emerald-400">
+              <div className="text-right tabular-nums">
+                <div className="text-2xl sm:text-3xl font-bold text-emerald-800">
                   {formatCurrency(stub.netPerCheck, { decimals: 2 })}
                 </div>
-                <div className="text-xs text-slate-400">
+                <div className="text-xs text-emerald-700">
                   {formatCurrency(stub.netPerCheck * periods)}/yr at this stub rate
                 </div>
               </div>
@@ -461,13 +448,10 @@ function PaystubView({ profile, updateProfile }) {
           </div>
 
           {(profile.income1099 > 0 || profile.ltcg > 0) && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-900/70 p-2.5 font-sans text-[11px] text-slate-400">
-              <Info className="h-3.5 w-3.5 text-sky-400 shrink-0 mt-0.5" />
-              <span>
-                Paystub reflects W-2 payroll withholding only. Your non-W-2 income (1099/LTCG) is
-                tracked in Command + Delta, Sankey Flow, and Rate Curves.
-              </span>
-            </div>
+            <p className="mt-3 font-sans text-[11px] text-neutral-500">
+              Note: Paystub reflects W-2 payroll withholding only. Your non-W-2 income (1099/LTCG)
+              is included in Estimator &amp; What-If, Tax Flow, and Rate Curves.
+            </p>
           )}
         </div>
       </section>

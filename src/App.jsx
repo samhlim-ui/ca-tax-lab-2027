@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
-  Terminal,
-  GitBranch,
-  LineChart,
-  Receipt,
-  Scale,
-} from 'lucide-react';
-import {
   DEFAULT_PROFILE,
   FILING_STATUSES,
   TAX_CONFIG_2027,
@@ -21,10 +14,10 @@ import PaystubView from './components/PaystubView.jsx';
 const STORAGE_KEY = 'ca_tax_lab_2027_profile_v1';
 
 const TABS = [
-  { id: 'command', label: 'Estimator & What-If', icon: Terminal },
-  { id: 'sankey', label: 'Tax Flow (Sankey)', icon: GitBranch },
-  { id: 'curves', label: 'Rate Curves & Cliffs', icon: LineChart },
-  { id: 'paystub', label: 'Paycheck Stub', icon: Receipt },
+  { id: 'command', label: 'Estimator & What-If' },
+  { id: 'sankey', label: 'Tax Flow' },
+  { id: 'curves', label: 'Rate Curves' },
+  { id: 'paystub', label: 'Paycheck Stub' },
 ];
 
 function loadSavedProfile() {
@@ -90,102 +83,95 @@ export default function App() {
   const taxResult = useMemo(() => calculateTaxes(profile), [profile]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3">
-          {/* Top Row: Brand + 2027 Badge + Filing Status Toggle + Live Net Summary */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400">
-                <Scale className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-sm sm:text-base font-bold tracking-tight text-slate-100">
-                    CA + Federal Tax UX Lab
-                  </h1>
-                  <span className="inline-flex items-center rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-sky-300">
-                    {TAX_YEAR} Tax Year
-                  </span>
-                </div>
-                <p className="hidden sm:block text-[11px] text-slate-400">
-                  {TAX_CONFIG_2027.sources.california}
-                </p>
-              </div>
-            </div>
-
-            {/* Filing Status Segmented Toggle */}
-            <div
-              className="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1"
-              role="group"
-              aria-label="Filing status"
-            >
-              {FILING_STATUSES.map((fs) => {
-                const active = profile.filingStatus === fs.id;
-                return (
-                  <button
-                    key={fs.id}
-                    type="button"
-                    onClick={() => updateProfile({ filingStatus: fs.id })}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-                      active
-                        ? 'bg-sky-500 text-slate-950 shadow-sm'
-                        : 'text-slate-400 hover:text-slate-100'
-                    }`}
-                  >
-                    {fs.shortLabel}
-                  </button>
-                );
-              })}
+    <div className="min-h-screen bg-[#F6F7F9] text-neutral-900 flex flex-col">
+      {/* Clean White Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur-sm">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-3.5">
+          {/* Top Row: Title + Prominent Filing Status + Net Take-Home */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5">
+            <div className="flex items-baseline gap-2.5">
+              <h1 className="text-base sm:text-lg font-semibold tracking-tight text-neutral-900">
+                California + Federal Tax Estimator
+              </h1>
+              <span className="rounded bg-neutral-100 border border-neutral-200 px-2 py-0.5 font-mono text-xs font-medium text-neutral-700">
+                {TAX_YEAR} Tax Year
+              </span>
             </div>
 
             {/* Live Net Take-Home Summary */}
-            <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/90 px-3.5 py-1.5">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                  Net Take-Home
-                </div>
-                <div className="font-mono text-sm sm:text-base font-bold text-emerald-400">
-                  {formatCurrency(taxResult.netTakeHome)}
-                </div>
-              </div>
-              <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300">
-                {formatPercent(taxResult.keepRate)} kept
+            <div className="flex items-baseline gap-2.5 self-start md:self-auto">
+              <span className="text-xs font-medium text-neutral-500">Est. Net Take-Home</span>
+              <span className="font-mono text-base sm:text-lg font-bold text-emerald-700 tabular-nums">
+                {formatCurrency(taxResult.netTakeHome)}
+              </span>
+              <span className="font-mono text-xs text-neutral-500 tabular-nums">
+                ({formatPercent(taxResult.keepRate)} kept)
               </span>
             </div>
           </div>
 
-          {/* 4-Tab Switcher */}
-          <nav
-            className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5"
-            aria-label="UX Paradigm Switcher"
-          >
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-all border ${
-                    active
-                      ? 'border-sky-500/40 bg-sky-500/15 text-sky-200'
-                      : 'border-transparent text-slate-400 hover:bg-slate-900 hover:text-slate-200'
-                  }`}
-                >
-                  <Icon className={`h-4 w-4 ${active ? 'text-sky-400' : 'text-slate-500'}`} />
-                  {tab.label}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Second Row: Prominent Filing Status Bar + Underline Navigation */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-neutral-100 pt-2.5">
+            {/* High-Contrast Filing Status Selector */}
+            <div className="flex items-center gap-2.5 pb-1 sm:pb-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 shrink-0">
+                Filing Status
+              </span>
+              <div
+                className="inline-flex rounded-lg border border-neutral-300 bg-neutral-100 p-0.5"
+                role="group"
+                aria-label="Filing status"
+              >
+                {FILING_STATUSES.map((fs) => {
+                  const active = profile.filingStatus === fs.id;
+                  return (
+                    <button
+                      key={fs.id}
+                      type="button"
+                      onClick={() => updateProfile({ filingStatus: fs.id })}
+                      className={`rounded-md px-3 py-1 text-xs font-semibold transition-all whitespace-nowrap ${
+                        active
+                          ? 'bg-neutral-900 text-white shadow-sm'
+                          : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-200/70'
+                      }`}
+                    >
+                      <span className="hidden md:inline">{fs.label}</span>
+                      <span className="md:hidden">{fs.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Clean Underline Tab Switcher */}
+            <nav
+              className="flex items-center gap-5 overflow-x-auto -mb-px"
+              aria-label="Calculator views"
+            >
+              {TABS.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`pb-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+                      active
+                        ? 'border-neutral-900 text-neutral-900'
+                        : 'border-transparent text-neutral-500 hover:text-neutral-800 hover:border-neutral-300'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
         </div>
       </header>
 
-      {/* Active UX View */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-6 py-6">
+      {/* Active View */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-6">
         {activeTab === 'command' && (
           <CommandDeltaView
             profile={profile}
@@ -214,8 +200,8 @@ export default function App() {
       </main>
 
       {/* Subtle Footer with Official Baseline Notes */}
-      <footer className="border-t border-slate-900 bg-slate-950 py-4 px-4 sm:px-6">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+      <footer className="border-t border-neutral-200 bg-white py-4 px-4 sm:px-6">
+        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500">
           <span>
             Federal: {TAX_CONFIG_2027.sources.federal} · Payroll: SSA $192,300 SS Cap &amp; CA EDD
             1.4% Uncapped SDI
