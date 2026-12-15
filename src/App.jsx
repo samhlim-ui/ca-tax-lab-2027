@@ -111,9 +111,9 @@ export default function App() {
           </div>
 
           {/* Second Row: Prominent Filing Status Bar + Underline Navigation */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-neutral-100 pt-2.5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-t border-neutral-100 pt-2.5">
             {/* High-Contrast Filing Status Selector */}
-            <div className="flex items-center gap-2.5 pb-1 sm:pb-2">
+            <div className="flex items-center gap-2.5 pb-1 lg:pb-2 shrink-0">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 shrink-0">
                 Filing Status
               </span>
